@@ -1,0 +1,61 @@
+{
+  "origin_sha256": "d928231212ccd24d16063b09d90d7720573cc08d912d04231e37862cdfb86827",
+  "items": [
+    {
+      "id": "bear",
+      "palette": {
+        "colors": [
+          "#9f5b38",
+          "#f8cfa6",
+          "#19140f",
+          "#5c3829",
+          "#cb9974"
+        ],
+        "counts": [
+          15556,
+          3217,
+          374,
+          3547,
+          71
+        ]
+      },
+      "source_bounds": [
+        162,
+        78,
+        780,
+        866
+      ],
+      "core_pixels": 340766,
+      "interior_promoted": 335547,
+      "alpha_zero_fraction": 0.327536214824929
+    },
+    {
+      "id": "hare",
+      "palette": {
+        "colors": [
+          "#a3897a",
+          "#f4d7bd",
+          "#1f1813",
+          "#684f44",
+          "#7d6356"
+        ],
+        "counts": [
+          7847,
+          4988,
+          225,
+          674,
+          1728
+        ]
+      },
+      "source_bounds": [
+        1049,
+        26,
+        1589,
+        865
+      ],
+      "core_pixels": 263406,
+      "interior_promoted": 257237,
+      "alpha_zero_fraction": 0.44063906769321387
+    }
+  ]
+}

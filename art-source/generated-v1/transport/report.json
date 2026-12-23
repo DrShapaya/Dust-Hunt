@@ -1,0 +1,245 @@
+{
+  "origin_sha256": "360786311b92ea3b9032f2370d05199a69cfac8ef6fb6cb747c1950128973252",
+  "items": [
+    {
+      "id": "car",
+      "palette": {
+        "colors": [
+          "#f3d4b1",
+          "#53433a",
+          "#c84433",
+          "#a7c1cb",
+          "#c78671",
+          "#d5e2e6"
+        ],
+        "counts": [
+          5706,
+          3166,
+          7894,
+          2486,
+          190,
+          395
+        ]
+      },
+      "source_bounds": [
+        27,
+        122,
+        439,
+        407
+      ],
+      "core_pixels": 81591,
+      "interior_promoted": 79367,
+      "alpha_zero_fraction": 0.36028658366193683
+    },
+    {
+      "id": "train",
+      "palette": {
+        "colors": [
+          "#ecd0b0",
+          "#474340",
+          "#c04534",
+          "#a2b8bd",
+          "#e8ac52",
+          "#3e716a"
+        ],
+        "counts": [
+          6750,
+          5431,
+          5659,
+          1138,
+          833,
+          6371
+        ]
+      },
+      "source_bounds": [
+        466,
+        32,
+        845,
+        399
+      ],
+      "core_pixels": 91611,
+      "interior_promoted": 88234,
+      "alpha_zero_fraction": 0.38526621938724925
+    },
+    {
+      "id": "plane",
+      "palette": {
+        "colors": [
+          "#f8e2cc",
+          "#5c88a8",
+          "#4e4b4a",
+          "#98a6ad",
+          "#506477",
+          "#e1ccb5"
+        ],
+        "counts": [
+          6198,
+          5184,
+          398,
+          35,
+          717,
+          1285
+        ]
+      },
+      "source_bounds": [
+        900,
+        115,
+        1319,
+        365
+      ],
+      "core_pixels": 58851,
+      "interior_promoted": 56360,
+      "alpha_zero_fraction": 0.482862328234379
+    },
+    {
+      "id": "ship",
+      "palette": {
+        "colors": [
+          "#f5daba",
+          "#3f5265",
+          "#d3513c",
+          "#83a0ae",
+          "#d7b497",
+          "#4f6278"
+        ],
+        "counts": [
+          8420,
+          2540,
+          4373,
+          1286,
+          1357,
+          4596
+        ]
+      },
+      "source_bounds": [
+        1369,
+        35,
+        1748,
+        401
+      ],
+      "core_pixels": 79154,
+      "interior_promoted": 75416,
+      "alpha_zero_fraction": 0.4647292729803168
+    },
+    {
+      "id": "balloon",
+      "palette": {
+        "colors": [
+          "#fbbb49",
+          "#4a8d89",
+          "#c55033",
+          "#f6ca91",
+          "#e8784b",
+          "#6fa49b"
+        ],
+        "counts": [
+          4558,
+          1431,
+          6296,
+          1845,
+          3828,
+          1229
+        ]
+      },
+      "source_bounds": [
+        64,
+        460,
+        374,
+        874
+      ],
+      "core_pixels": 79587,
+      "interior_promoted": 76501,
+      "alpha_zero_fraction": 0.4239763161649308
+    },
+    {
+      "id": "tractor",
+      "palette": {
+        "colors": [
+          "#5b5447",
+          "#ebcaa5",
+          "#849444",
+          "#e9ad34",
+          "#b2c9d3",
+          "#3a3f36"
+        ],
+        "counts": [
+          9105,
+          2751,
+          5958,
+          431,
+          2411,
+          4652
+        ]
+      },
+      "source_bounds": [
+        441,
+        503,
+        861,
+        859
+      ],
+      "core_pixels": 107995,
+      "interior_promoted": 104970,
+      "alpha_zero_fraction": 0.3268780211107823
+    },
+    {
+      "id": "bus",
+      "palette": {
+        "colors": [
+          "#f8b73d",
+          "#554c45",
+          "#a6bdc9",
+          "#6c7e85",
+          "#ecd8bf",
+          "#a5854c"
+        ],
+        "counts": [
+          8756,
+          6320,
+          4055,
+          1541,
+          2499,
+          478
+        ]
+      },
+      "source_bounds": [
+        890,
+        539,
+        1325,
+        838
+      ],
+      "core_pixels": 108248,
+      "interior_promoted": 105631,
+      "alpha_zero_fraction": 0.23103508957167493
+    },
+    {
+      "id": "scooter",
+      "palette": {
+        "colors": [
+          "#4f463f",
+          "#efd4b4",
+          "#4f9992",
+          "#c94c37",
+          "#38827d",
+          "#84ae9e"
+        ],
+        "counts": [
+          3302,
+          3026,
+          2683,
+          150,
+          3754,
+          408
+        ]
+      },
+      "source_bounds": [
+        1370,
+        490,
+        1740,
+        863
+      ],
+      "core_pixels": 45172,
+      "interior_promoted": 41708,
+      "alpha_zero_fraction": 0.6904577966620936
+    }
+  ]
+}

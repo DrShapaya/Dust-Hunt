@@ -1,0 +1,40 @@
+[information]
+name = "GodotJS-Ext"
+version = "v1.1.0"
+decription = "A TypeScript/JavaScript binding for Godot."
+author = "忘忧の (Daylily Zeleen)"
+email = "daylily-zeleen@foxmail.com"
+support_link = "https://afdian.com/a/Daylily-Zeleen"
+repo = "https://github.com/Daylily-Zeleen/GodotJS-Ext"
+others = "诚接Godot游戏开发，欢迎邮件联系。/ Receive game development outsourcing, welcome to contact by email."
+
+[icons]
+
+GodotJSScript = "icons/GodotJSScript.svg"
+
+[configuration]
+
+entry_symbol = "jsb_gdextension_init"
+compatibility_minimum = 4.7
+reloadable = false
+
+[libraries]
+windows.debug.editor.x86_64 = "bin/windows/godotjs-ext.windows.editor.x86_64.dll"
+android.release.arm64 = "bin/android/libdust_cpu.arm64.so"
+android.release.x86_64 = "bin/android/libdust_cpu.x86_64.so"
+windows.release.x86_64 = "bin/windows/godotjs-ext.windows.template_release.x86_64.dll"
+windows.debug.x86_64 = "bin/windows/godotjs-ext.windows.template_debug.x86_64.dll"
+android.debug.arm64 = "bin/android/libdust_cpu.arm64.so"
+android.debug.x86_64 = "bin/android/libdust_cpu.x86_64.so"
+
+[dependencies]
+
+windows.debug.editor.x86_64 = {
+  "bin/windows/node.dll": ""
+}
+windows.release.x86_64 = {
+  "bin/windows/node.dll": ""
+}
+windows.debug.x86_64 = {
+  "bin/windows/node.dll": ""
+}

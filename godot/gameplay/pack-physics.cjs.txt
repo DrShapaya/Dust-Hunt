@@ -1,0 +1,27 @@
+// Node build utility; not required by Android/Windows at runtime.
+const fs=require("fs"),path=require("path"),crypto=require("crypto");
+const here=__dirname,src=path.resolve(here,"../.."),v=path.join(src,"vacuum-model");
+const f=n=>fs.readFileSync(path.join(v,n),"utf8");
+const ref=fs.readFileSync(path.join(src,"sand-flag.html"),"utf8");
+const worker=ref.match(/<script id="sand-physics" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const nav=Function(f("sand-planner.js")+"\n"+f("sand-egress.js")+"\n"+f("sand-navigation.js")+";return sandVacuumPlanner+sandVacuumEgress+sandVacuumNavigation")();
+const themed=fs.readFileSync(process.argv[2]||path.join(here,"native_src","compiled_artwork.json"),"utf8");
+const levelPack="for(const [id,mask] of Object.entries("+themed+")){sandLayouts[id]={label:mask.label,name:mask.label,mask,fitToScene:true,colors:mask.tones.map(rgb=>({rgb}))};}";
+const common=f("sand-fox-mask.js")+"\n"+f("sand-woodland-masks.js")+"\n"+f("sand-stencils.js")+"\n"+f("sand-yard.js")+"\n"+f("sand-rig.js")+"\n"+levelPack+"\n";
+const original=worker.slice(0,worker.indexOf("function run(){"));
+const baseSamples="Uint8Array.from(atob(stencil.samples), char => char.charCodeAt(0))";
+if(!original.includes(baseSamples))throw Error("stencil reader changed");
+// The navigator's ownerCell is the authored cell, not a random neighbouring
+// landing cell. Seat each sleeping grain on its own valid seed before indexing it.
+const oldSleep="if(stencil)restrictToStencil(id,true);";
+if(original.split(oldSleep).length!==2)throw Error("sleep placement changed");
+const yardLine="const yard = createSandYard(bandCount,stage.dockZ);",guard=fs.readFileSync(path.join(here,"native_src","yard_guard.txt"),"utf8");if(original.split(yardLine).length!==2)throw Error("yard changed");
+const body=nav+"\n"+original.replace(yardLine,yardLine+"\n"+guard).replace(baseSamples,"(id==='fox'?mobileFoxMask(stencil):"+baseSamples+")").replace(oldSleep,"if(stencil===sandFoxMask){position[p]=stencilOrigins[id*2];position[p+2]=stencilOrigins[id*2+1];position[p+1]=grain[id*3];}else if(stencil){restrictToStencil(id,true);}");
+const stamp=crypto.createHash("sha256").update(f("sand-yard.js")+"\n"+f("sand-rig.js")+"\n"+nav+"\n"+worker).digest("hex").slice(0,12);
+const runtime=fs.readFileSync(path.join(here,"physics-adapter.txt"),"utf8");
+const optimizeRuntime=require("./native_src/optimize_runtime.cjs");
+const applyNavigationR1=require("./native_src/apply_navigation_r1.cjs");
+const applyNavigationR6=require("./native_src/apply_navigation_r6.cjs");
+const optimize60=require("./native_src/perf60/apply-kernel.cjs");
+fs.writeFileSync(process.argv[3]||path.join(here,"SandKernel.js"),optimize60(applyNavigationR6(applyNavigationR1(optimizeRuntime("// Generated deterministic Dust Hunt kernel; source "+stamp+"\n"+common+"\n"+runtime.replace("/* PHYSICS */",body))))));
+console.log("Production source:",stamp);

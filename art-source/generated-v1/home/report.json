@@ -1,0 +1,253 @@
+{
+  "origin_sha256": "a08c472424d92b46e0da07ede2b3f759121024b8a6b24627e5aaf88e88502cc6",
+  "items": [
+    {
+      "id": "plant",
+      "palette": {
+        "colors": [
+          "#476930",
+          "#f6d7ab",
+          "#cd5427",
+          "#75882e",
+          "#cfa562",
+          "#457162"
+        ],
+        "counts": [
+          13095,
+          2534,
+          1666,
+          3595,
+          78,
+          824
+        ]
+      },
+      "source_bounds": [
+        32,
+        20,
+        402,
+        433
+      ],
+      "core_pixels": 90888,
+      "interior_promoted": 83690,
+      "alpha_zero_fraction": 0.4309153713298791
+    },
+    {
+      "id": "kettle",
+      "palette": {
+        "colors": [
+          "#fae3c3",
+          "#b84829",
+          "#918337",
+          "#f1af2d",
+          "#e7672d",
+          "#eeca9b",
+          "#e2b586"
+        ],
+        "counts": [
+          8141,
+          4950,
+          1537,
+          160,
+          2259,
+          2921,
+          26
+        ]
+      },
+      "source_bounds": [
+        458,
+        56,
+        881,
+        410
+      ],
+      "core_pixels": 86702,
+      "interior_promoted": 83728,
+      "alpha_zero_fraction": 0.45869605368466415
+    },
+    {
+      "id": "lamp",
+      "palette": {
+        "colors": [
+          "#fad8a4",
+          "#8e481a",
+          "#e88629",
+          "#8b833f",
+          "#ae5d24",
+          "#f1c486"
+        ],
+        "counts": [
+          6531,
+          2972,
+          2547,
+          722,
+          2322,
+          2372
+        ]
+      },
+      "source_bounds": [
+        937,
+        19,
+        1270,
+        430
+      ],
+      "core_pixels": 71800,
+      "interior_promoted": 68809,
+      "alpha_zero_fraction": 0.5103104889849218
+    },
+    {
+      "id": "books",
+      "palette": {
+        "colors": [
+          "#f2ca96",
+          "#35554a",
+          "#bd4827",
+          "#eb992e",
+          "#9c955a",
+          "#55724d",
+          "#37666e"
+        ],
+        "counts": [
+          6782,
+          4244,
+          5447,
+          1236,
+          1322,
+          5061,
+          2218
+        ]
+      },
+      "source_bounds": [
+        1334,
+        69,
+        1752,
+        417
+      ],
+      "core_pixels": 111600,
+      "interior_promoted": 108970,
+      "alpha_zero_fraction": 0.2867587481642781
+    },
+    {
+      "id": "armchair",
+      "palette": {
+        "colors": [
+          "#386d63",
+          "#f8ddb4",
+          "#eca82b",
+          "#7e431b",
+          "#9e9b59",
+          "#477f75"
+        ],
+        "counts": [
+          11717,
+          3046,
+          312,
+          1065,
+          632,
+          13036
+        ]
+      },
+      "source_bounds": [
+        20,
+        470,
+        411,
+        867
+      ],
+      "core_pixels": 114416,
+      "interior_promoted": 111612,
+      "alpha_zero_fraction": 0.31255688882807525
+    },
+    {
+      "id": "clock",
+      "palette": {
+        "colors": [
+          "#fce3be",
+          "#d15124",
+          "#7b3f17",
+          "#eb9e20",
+          "#c98d64",
+          "#f1c89a",
+          "#95501a"
+        ],
+        "counts": [
+          8923,
+          6170,
+          2397,
+          3640,
+          29,
+          951,
+          2049
+        ]
+      },
+      "source_bounds": [
+        494,
+        468,
+        810,
+        861
+      ],
+      "core_pixels": 90490,
+      "interior_promoted": 87124,
+      "alpha_zero_fraction": 0.3237325831443132
+    },
+    {
+      "id": "fireplace",
+      "palette": {
+        "colors": [
+          "#ca915d",
+          "#6e3315",
+          "#f7d2a0",
+          "#677925",
+          "#f9a01f",
+          "#9f5625"
+        ],
+        "counts": [
+          14243,
+          3852,
+          2348,
+          4134,
+          2284,
+          5962
+        ]
+      },
+      "source_bounds": [
+        892,
+        459,
+        1291,
+        862
+      ],
+      "core_pixels": 128649,
+      "interior_promoted": 124684,
+      "alpha_zero_fraction": 0.25130402277367225
+    },
+    {
+      "id": "mug",
+      "palette": {
+        "colors": [
+          "#d0562d",
+          "#fbddb4",
+          "#7d7a3c",
+          "#f6a72a",
+          "#d99366",
+          "#ba3f22",
+          "#f1c693"
+        ],
+        "counts": [
+          6490,
+          6698,
+          961,
+          135,
+          102,
+          3162,
+          4703
+        ]
+      },
+      "source_bounds": [
+        1347,
+        530,
+        1748,
+        830
+      ],
+      "core_pixels": 87177,
+      "interior_promoted": 84382,
+      "alpha_zero_fraction": 0.33029778708678625
+    }
+  ]
+}

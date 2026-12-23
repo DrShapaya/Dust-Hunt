@@ -1,0 +1,253 @@
+{
+  "origin_sha256": "099c0c6cfa974d7cbbd6905449d280b5cf93974add014260cef1ca5c16c47e45",
+  "items": [
+    {
+      "id": "rocket",
+      "palette": {
+        "colors": [
+          "#ce4632",
+          "#e7d1c4",
+          "#4f7ba4",
+          "#f6902b",
+          "#f9d571",
+          "#655c64"
+        ],
+        "counts": [
+          7111,
+          5871,
+          1154,
+          4621,
+          787,
+          1092
+        ]
+      },
+      "source_bounds": [
+        63,
+        25,
+        402,
+        426
+      ],
+      "core_pixels": 80322,
+      "interior_promoted": 77615,
+      "alpha_zero_fraction": 0.45025162968216975
+    },
+    {
+      "id": "saturn",
+      "palette": {
+        "colors": [
+          "#f9d1a2",
+          "#cd6133",
+          "#f39d48",
+          "#fcc567",
+          "#e17b3f",
+          "#dfa272",
+          "#bf7c5c"
+        ],
+        "counts": [
+          3754,
+          2959,
+          4594,
+          2057,
+          2684,
+          1293,
+          394
+        ]
+      },
+      "source_bounds": [
+        458,
+        84,
+        872,
+        371
+      ],
+      "core_pixels": 73282,
+      "interior_promoted": 71308,
+      "alpha_zero_fraction": 0.43160641645559905
+    },
+    {
+      "id": "satellite",
+      "palette": {
+        "colors": [
+          "#486791",
+          "#ead5c6",
+          "#ea8e25",
+          "#8299bf",
+          "#cdb4a7",
+          "#6a636d"
+        ],
+        "counts": [
+          5108,
+          2264,
+          1071,
+          2767,
+          3022,
+          1486
+        ]
+      },
+      "source_bounds": [
+        896,
+        43,
+        1311,
+        361
+      ],
+      "core_pixels": 65741,
+      "interior_promoted": 62607,
+      "alpha_zero_fraction": 0.5344693443738973
+    },
+    {
+      "id": "rover",
+      "palette": {
+        "colors": [
+          "#ceb5a9",
+          "#4c4852",
+          "#e28222",
+          "#5983ac",
+          "#e9d4c7",
+          "#efc162",
+          "#6a6571"
+        ],
+        "counts": [
+          5276,
+          6709,
+          1699,
+          1296,
+          3170,
+          243,
+          3272
+        ]
+      },
+      "source_bounds": [
+        1354,
+        58,
+        1742,
+        386
+      ],
+      "core_pixels": 79049,
+      "interior_promoted": 75713,
+      "alpha_zero_fraction": 0.4208280566428736
+    },
+    {
+      "id": "astronaut",
+      "palette": {
+        "colors": [
+          "#ecd0be",
+          "#100d0b",
+          "#6a6d7e",
+          "#e97e32",
+          "#604843",
+          "#af9d99"
+        ],
+        "counts": [
+          9574,
+          234,
+          5550,
+          1586,
+          1224,
+          926
+        ]
+      },
+      "source_bounds": [
+        66,
+        454,
+        363,
+        869
+      ],
+      "core_pixels": 79861,
+      "interior_promoted": 76940,
+      "alpha_zero_fraction": 0.3990645130204666
+    },
+    {
+      "id": "telescope",
+      "palette": {
+        "colors": [
+          "#867e88",
+          "#eddccf",
+          "#e7802b",
+          "#59535c",
+          "#49729b",
+          "#689ac3",
+          "#d5bbae"
+        ],
+        "counts": [
+          3949,
+          1601,
+          2799,
+          4253,
+          1155,
+          431,
+          1638
+        ]
+      },
+      "source_bounds": [
+        491,
+        462,
+        810,
+        868
+      ],
+      "core_pixels": 63638,
+      "interior_promoted": 59399,
+      "alpha_zero_fraction": 0.5376458937539789
+    },
+    {
+      "id": "moonbase",
+      "palette": {
+        "colors": [
+          "#e0cbbf",
+          "#526d8d",
+          "#e3782f",
+          "#f0c260",
+          "#7298ba",
+          "#837981"
+        ],
+        "counts": [
+          10769,
+          4030,
+          2921,
+          455,
+          1321,
+          2849
+        ]
+      },
+      "source_bounds": [
+        874,
+        468,
+        1312,
+        840
+      ],
+      "core_pixels": 103706,
+      "interior_promoted": 100675,
+      "alpha_zero_fraction": 0.4044404832190381
+    },
+    {
+      "id": "ufo",
+      "palette": {
+        "colors": [
+          "#e7d2c4",
+          "#15150e",
+          "#847688",
+          "#ef8f2a",
+          "#699abe",
+          "#ccc442",
+          "#475d78"
+        ],
+        "counts": [
+          4688,
+          258,
+          3458,
+          2892,
+          2447,
+          2622,
+          2583
+        ]
+      },
+      "source_bounds": [
+        1347,
+        509,
+        1756,
+        813
+      ],
+      "core_pixels": 77223,
+      "interior_promoted": 75294,
+      "alpha_zero_fraction": 0.42655882352941177
+    }
+  ]
+}

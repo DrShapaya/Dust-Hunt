@@ -1,0 +1,3 @@
+// Reproducible, exact guarded navigation R1 transformations. Source patches live alongside this file.
+const fs=require('fs'),p=require('path');
+module.exports=function(input){let s=input;for(const f of ['build-empty.cjs','build-egress.cjs','build-egress2.cjs','build-cap.cjs']){const script=fs.readFileSync(p.join(__dirname,'navigation_r1',f),'utf8');let result=null;new Function('require',script)(key=>{if(key!=='fs')throw Error('unsupported dep');return {readFileSync:()=>s,writeFileSync:(unused,t)=>result=t}});if(!result||s===result)throw Error('no guarded patch: '+f);s=result;}return s;};

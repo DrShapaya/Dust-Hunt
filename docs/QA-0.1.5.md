@@ -1,0 +1,9 @@
+# Dust Hunt 0.1.5 validation
+
+- 40 levels, 5 categories, 34 new generated image masks: 741473 grains; alpha preserved exactly. The hidden legacy flag is not counted in the catalogue. 6 old animal levels remain.
+- Frozen navigation R7 input SHA-256 `9F23285601AA242D6AA9E4C7C005F021499BB713310D2C5C7EE3D200B29B7463`; level layout SHA-256 `85119A6CC09EEBE0E18708FB0687C70A08D6C779C8AAA56C011C556C59A047C4`.
+- 90/90 navigation checks: 40 normal, 34 reverse, 16 mixed/shift. Full cleanup, 5 free slots, all robots exited. Observer tests run at 90 Hz for active/exit body contacts and exit/foreign-sand penetration, none observed in these scenarios. This does not claim exhaustive all possible player choices. Blocks are physically respected; seven-color levels retain five slots with tested alternative-choice guidance.
+- 57/57 CPU comparison scenarios passed; R7 local changes 8 exact A/B, 49 unchanged scenarios proven by common code and per-ID data equality. Native-size screenshots byte-identical for sampled stages, state and visible matrices matched. Stable 60 FPS on physical mobile hardware has not been established.
+- APK versionName 0.1.5, versionCode 9, package ru.drshapaya.dusthunt, arm64-v8a and x86_64, Android debug signed (v2 and v3), 16KiB zip alignment. SHA256 `D640FC28A264A4C8B9E1E07CCE495BC7059271BEDF070E7D049032FDA53FFDC1`, 109031686 bytes.
+- Optimized JS SHA256 `31847947654ED0E0086E5696D2F1F45C9D9AF72F1361DC099219B4BC3800AD0F`; ARM64 SHA `7104D7A15272FEF314451B3780907A822607E5E219F43FE1AC7FC081F654F488`; x86_64 SHA `2084A192010E44746F3988483CDB512BA0830DD7BE5B7DD95C6CBC8ED81E2FFE`. Source regeneration reproduces exact kernel and layouts. Strict 16KiB load alignment for both ABI binaries.
+- On isolated Android API 36 x86_64 QA emulator: APK upgrade/install and start successful; 40-level catalogue and scrolling verified. ARM64 hardware was not available; actual phone FPS remains unmeasured.

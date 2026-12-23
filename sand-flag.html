@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="ru" data-page="home">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трафареты из песка</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #fff; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #launchers button {
+    position: fixed; transform: translate(-50%, -50%); min-width: 52px; min-height: 48px;
+    border: 0; border-radius: 14px; padding: 0; background: transparent; cursor: pointer;
+    outline-offset: 3px; -webkit-tap-highlight-color: transparent;
+  }
+  #launchers button:hover { background: #1520380a; }
+  #launchers button:focus-visible { outline: 2px solid #48546c; }
+  #launchers span {
+    position: absolute; top: var(--caption-y, 100%); left: var(--caption-x, 50%);
+    white-space: nowrap; transform: translateX(-50%);
+    color: #474950; font: 600 12px/1.3 system-ui, sans-serif; padding: 3px 8px; border-radius: 10px;
+    background: #f0f1f3;
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #manual-cursor {
+    position: fixed; pointer-events: none; transform: translate(-50%, -50%); border-radius: 50%;
+    border: 1px dashed #36678088; background: radial-gradient(circle, #4a9cc927, transparent 70%);
+  }
+  #test-controls {
+    position: fixed; inset: auto 0 10px; text-align: center; margin: 0; pointer-events: none;
+    color: #565d66; font: 12px/1.35 system-ui, sans-serif;
+  }
+  #stencil-picker {
+    position: fixed; top: 16px; left: 16px; right: 16px; display: flex;
+    flex-wrap: wrap; justify-content: flex-end; gap: 6px; pointer-events: none;
+    font: 600 13px/1.35 system-ui, sans-serif;
+  }
+  #stencil-picker a {
+    color: #4b5360; text-decoration: none; padding: 6px 11px; border-radius: 8px; background: #f0f1f3;
+    pointer-events: auto;
+  }
+  #stencil-picker a[aria-current] { color: #fff; background: #393d47; }
+  @media (max-width: 700px) {
+    #launchers button { min-width: 38px; }
+    #launchers span { font-size: 9px; padding: 2px 4px; }
+  }
+</style>
+<link rel="stylesheet" href="vacuum-model/sand-hud.css">
+<link rel="stylesheet" href="vacuum-model/sand-home.css">
+<main id="sand-home" aria-label="Главное меню Dust Hunt">
+ <div class="home-shell">
+   <div class="home-top"><img src="vacuum-model/menu-fox.png" width="40" height="40" alt=""><span>Песочная мастерская</span><button type="button" class="home-pill" data-open-album aria-label="Выбрать уровень"><span aria-hidden="true">▦</span> <b id="home-number"></b></button></div>
+   <div class="home-title"><small>Уютные уборки</small><h1>Dust<span>Hunt</span></h1><p>Маленькая мастерская цветного песка</p></div>
+   <section class="home-hero" aria-label="Рисунок выбранного уровня"><div class="hero-mat"><img id="home-art" alt=""></div><div id="home-vacuum" aria-hidden="true"></div><span id="home-stage-label"></span></section>
+   <div class="home-modes" role="group" aria-label="Режимы игры">
+     <button class="home-mode sand" data-open-album><i aria-hidden="true"></i><strong>Песок</strong><small id="home-sand-status"></small></button>
+     <button class="home-mode carpet" disabled><i aria-hidden="true"></i><strong>Ковры</strong><small>В разработке</small></button>
+   </div>
+   <button id="home-play" type="button"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3.8q0-1.6 1.4-.8l10.4 6.2q1.4.8 0 1.6L6.4 17q-1.4.8-1.4-.8z"/></svg>Играть</button>
+   <nav class="home-nav" aria-label="Разделы"><span aria-current="page"><b aria-hidden="true">⌂</b>Главная</span><button type="button" data-open-album><b aria-hidden="true">▦</b>Уровни</button></nav>
+ </div>
+ <dialog id="sand-album" aria-labelledby="album-title"><header><div><small>ПЕСОЧНАЯ КОЛЛЕКЦИЯ</small><h2 id="album-title">Уровни</h2></div><button id="album-done" aria-label="Закрыть" type="button">×</button></header><div id="album-grid"></div></dialog>
+</main>
+<div id="level-tag" aria-live="polite"></div>
+<canvas aria-label="Картина из песка и пылесосы, которые запускаются по нажатию"></canvas>
+<header class="sim-bar" aria-label="Управление симуляцией">
+  <div class="sim-brand"><b>DUST HUNT</b><span>Песочная мастерская</span></div>
+  <div class="sim-actions">
+    <button id="pause" aria-label="Пауза" aria-haspopup="dialog" aria-controls="prefs" aria-expanded="false" title="Пауза"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.5"/><rect x="14" y="3" width="5" height="18" rx="1.5"/></svg></button>
+    <button id="speed" aria-label="Ускорение ×3" aria-pressed="false" title="Ускорение ×3"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5.3c0-.74.84-1.17 1.44-.73L12 10.83V5.3c0-.74.84-1.17 1.44-.73l9.1 6.7a0.9 0.9 0 0 1 0 1.46l-9.1 6.7a0.9 0.9 0 0 1-1.44-.73v-5.53l-8.56 6.26A0.9 0.9 0 0 1 2 18.7Z"/></svg><span>×3</span></button>
+  </div>
+</header>
+<dialog id="prefs" aria-labelledby="pause-title">
+  <div class="pause-sheet">
+    <p class="eyebrow">DUST HUNT · МАСТЕРСКАЯ</p>
+    <h1 id="pause-title">Пауза</h1>
+    <p class="pause-caption">Песок и пылесосы ждут.</p>
+    <label class="volume" for="sound"><span>Звуки игры</span><output id="sound-level" for="sound"></output>
+      <input id="sound" type="range" min="0" max="100" step="1"></label>
+    <label class="volume" for="music"><span>Музыка</span><output id="music-level" for="music"></output>
+      <input id="music" type="range" min="0" max="100" step="1"></label>
+    <label class="toggle"><span>Вибрация</span><input id="haptic" type="checkbox"></label>
+    <label class="toggle"><span>Тёмный режим</span><input id="dark" type="checkbox"></label>
+    <div class="pause-buttons"><button id="prefs-close" autofocus>Продолжить</button>
+    <button id="restart">Заново</button><button id="leave">Выйти в меню</button></div>
+  </div>
+</dialog>
+<aside id="yard-status" aria-live="polite">Свободно мест: 5 из 5</aside>
+<nav id="stencil-picker" aria-label="Выбор трафарета"></nav>
+<div id="launchers" role="group" aria-label="Запуск пылесосов"></div>
+<p id="launch-status" class="visually-hidden" role="status"></p>
+<div id="manual-cursor" hidden aria-hidden="true"></div>
+<p id="test-controls">ЛКМ удерживать — всасывание · Клик колёсиком — цвет песка</p>
+<script src="vacuum-model/sand-rig.js"></script>
+<script src="vacuum-model/sand-asset.js"></script>
+<script src="vacuum-model/sand-fox-mask.js"></script>
+<script src="vacuum-model/sand-woodland-masks.js"></script>
+<script src="vacuum-model/sand-stencils.js"></script>
+<script src="vacuum-model/sand-planner.js"></script>
+<script src="vacuum-model/sand-egress.js"></script>
+<script src="vacuum-model/sand-navigation.js"></script>
+<script src="vacuum-model/sand-vehicle-render.js"></script>
+
+<script src="vacuum-model/sand-yard.js"></script>
+<script src="vacuum-model/sand-props.js"></script>
+<script src="vacuum-model/sand-hud.js"></script>
+<script id="sand-physics" type="text/plain">
+const columns = 180;
+const rows = 60;
+const bandCount = sandLayout.colors.length;
+const stencil = sandLayout.mask;
+const samples = stencil ? Uint8Array.from(atob(stencil.samples), char => char.charCodeAt(0)) : null;
+const total = samples ? samples.reduce((sum, tone) => sum + (tone < bandCount), 0) : columns * rows * bandCount;
+const stage = sandStage(sandLayout);
+const width = stage.artWidth;
+const bandWidth = 2.2*stage.scale;
+const stencilWidth=stage.artWidth;
+const stencilDepth=stencil?stage.artDepth:0;
+const initialColorCounts = new Uint32Array(bandCount);
+const emissionEnds = stencil ? new Uint32Array(stencil.width + 1) : null;
+const stencilOrigins = stencil ? new Float32Array(total * 2) : null;
+const timeStep = 1 / 90;
+const reach = 0.58;
+const seamWidth = 0.27;
+
+const position = new Float32Array(total * 4);
+const grain = new Float32Array(total * 3);
+const previous = new Float32Array(total * 3);
+const still = new Uint8Array(total);
+const active = new Int32Array(total);
+const next = new Int32Array(total);
+const cellCountX = 200;
+const cellCountZ = stencil ? 154 : 140;
+const inverseCellWidth = 10/stage.scale;
+const movingHeads = new Int32Array(cellCountX * cellCountZ).fill(-1);
+const restingHeads = new Int32Array(movingHeads.length).fill(-1);
+
+let count = 0;
+let activeCount = 0;
+let tick = 0;
+let randomState = 73628;
+
+function random() {
+  randomState = Math.imul(randomState, 1664525) + 1013904223 >>> 0;
+  return randomState / 4294967296;
+}
+
+// The stencil is an indexed material lattice: one authored grain owns each filled cell.
+// Supercover grid traversal tests every crossed cell; a diagonal corner is not a passage.
+function makeSandAccess(cols,rows,w,d,owner,material){
+  const cellW=w/cols,cellD=d/rows;
+  function ray(ax,az,bx,bz,tone){
+    let x0=(ax/w+.5)*cols,z0=(az/d+.5)*rows,x1=(bx/w+.5)*cols,z1=(bz/d+.5)*rows;
+    const dx=x1-x0,dz=z1-z0,sx=Math.sign(dx),sz=Math.sign(dz);
+    let x=Math.floor(x0),z=Math.floor(z0),ex=Math.floor(x1),ez=Math.floor(z1);
+    const bad=(cx,cz)=>{if(cx<0||cz<0||cx>=cols||cz>=rows)return false;const id=owner[cz*cols+cx];
+      return id>=0 && material(id)>=0 && material(id)!==tone;};
+    const ix=1/Math.abs(dx),iz=1/Math.abs(dz);
+    let tx=sx?(sx>0?x+1-x0:x0-x)*ix:Infinity,tz=sz?(sz>0?z+1-z0:z0-z)*iz:Infinity;
+    for(let n=0,limit=Math.abs(ex-x)+Math.abs(ez-z)+3;n<limit;n++){
+      if(bad(x,z))return false;if(x===ex&&z===ez)return true;
+      if(Math.abs(tx-tz)<1e-10){
+        if(bad(x+sx,z)||bad(x,z+sz))return false;
+        x+=sx;z+=sz;tx+=ix;tz+=iz;
+      }else if(tx<tz){x+=sx;tx+=ix;}else{z+=sz;tz+=iz;}
+    }
+    return false;
+  }
+  function clear(ax,az,bx,bz,tone){
+    if(!ray(ax,az,bx,bz,tone))return false;
+    const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.08)return true;
+    const a=Math.min(.09,.1*len),ox=dz/len*a,oz=-dx/len*a;
+    return ray(ax+ox,az+oz,bx,bz,tone)&&ray(ax-ox,az-oz,bx,bz,tone);
+  }
+  return {clear,ray,cellW,cellD};
+}
+
+// Keep the full rendered footprint, not just its centre, inside the authored color.
+// The radius multiplier bounds the randomly rotated/scaled crystal vertices as well.
+const crystalFootprint=1.16;
+const safeInterior=stencil?new Uint8Array(samples.length):null;
+if(stencil){
+  for(let y=2;y<stencil.height-2;y++)for(let x=2;x<stencil.width-2;x++){
+    const i=y*stencil.width+x,v=samples[i];if(v>=bandCount)continue;
+    let ok=true;for(let dz=-2;ok&&dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(samples[i+dz*stencil.width+dx]!==v){ok=false;break;}
+    safeInterior[i]=+ok;
+  }
+}
+function colorClearance(x,z,tone,maxR){
+  const cols=stencil.width,rows=stencil.height,cw=stencilWidth/cols,ch=stencilDepth/rows;
+  const u=x/cw+cols*.5,v=z/ch+rows*.5,cx=Math.floor(u),cz=Math.floor(v);
+  if(cx<0||cx>=cols||cz<0||cz>=rows||samples[cz*cols+cx]!==tone)return 0;
+  if(safeInterior[cz*cols+cx] && maxR<=Math.min(cw,ch)*2)return maxR;
+  let best=maxR*maxR;
+  for(let yz=Math.floor(v-maxR/ch);yz<=Math.floor(v+maxR/ch);yz++)for(let xx=Math.floor(u-maxR/cw);xx<=Math.floor(u+maxR/cw);xx++){
+    if(xx>=0&&xx<cols&&yz>=0&&yz<rows&&samples[yz*cols+xx]===tone)continue;
+    const dx=Math.max(xx-u,0,u-xx-1)*cw,dz=Math.max(yz-v,0,v-yz-1)*ch;
+    best=Math.min(best,dx*dx+dz*dz);
+  }
+  return Math.sqrt(best);
+}
+function fitSeed(x,z,tone,c,r,radius){
+  const k=9.3/13, stretch=Math.hypot(1,k),cw=stencilWidth/stencil.width,ch=stencilDepth/stencil.height;
+  const fits=(ax,az,v)=>{const a=v*crystalFootprint+.000035,b=a*stretch;
+    return colorClearance(ax,az,tone,a)>=a&&colorClearance(ax,az-k*v,tone,b)>=b;};
+  if(fits(x,z,radius))return [x,z,radius];
+  // At the border choose a rested footprint that fits both the physical cell and
+  // its oblique on-screen projection. Keep every legitimate one-cell detail.
+  let cx=(c+.5-stencil.width/2)*cw,cz=(r+.5-stencil.height/2)*ch,best=0,bx=x,bz=z;
+  for(const [ax,az] of [[x,z],[cx,cz],[cx,cz+.14*ch],[cx,cz-.12*ch]]){
+    let lo=0,hi=radius;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(fits(ax,az,m))lo=m;else hi=m;}
+    if(lo>best){best=lo;bx=ax;bz=az;}
+  }
+  return [bx,bz,best];}
+function clampFlag(id){
+  const p=id*4,g=id*3,r=grain[g]*crystalFootprint+.00002,band=grain[g+1];
+  position[p]=Math.max(-width*.5+r,Math.min(width*.5-r,position[p]));
+  const lo=bandWidth*(band-1.5),hi=lo+bandWidth;
+  position[p+2]=Math.max(lo+r,Math.min(hi-r,position[p+2]));
+}
+
+const materialCols=stencil?.width??columns,materialRows=stencil?.height??(rows*bandCount);
+const ownerCell=new Int32Array(materialCols*materialRows).fill(-1);
+if (stencil) {
+  let id = 0;
+  for (let column = 0; column < stencil.width; column++) {
+    for (let row = 0; row < stencil.height; row++) {
+      const tone = samples[row * stencil.width + column];
+      if (tone >= bandCount) continue;
+      const p = id * 4;
+      const g = id * 3;
+      const x = ((column + 0.22 + random() * 0.56) / stencil.width - 0.5) * stencilWidth;
+      const z = ((row + 0.22 + random() * 0.56) / stencil.height - 0.5) * stencilDepth;
+      position[p] = stencilOrigins[id * 2] = x;
+      position[p + 1] = 0.36 + random() * 0.88;
+      position[p + 2] = stencilOrigins[id * 2 + 1] = z;
+      position[p + 3] = random() * 6.283;
+      grain[g] = stage.scale*(0.022 + 0.016 * Math.pow(random(), 1.18));
+      const fit=fitSeed(x,z,tone,column,row,grain[g]);
+      position[p]=stencilOrigins[id*2]=fit[0];position[p+2]=stencilOrigins[id*2+1]=fit[1];grain[g]=fit[2];
+      ownerCell[row*materialCols+column]=id;
+      grain[g + 1] = tone;
+      grain[g + 2] = random();
+      initialColorCounts[tone]++;
+      id++;
+    }
+    emissionEnds[column + 1] = id;
+  }
+} else for (let column = 0; column < columns; column++) {
+  for (let band = 0; band < bandCount; band++) {
+    for (let row = 0; row < rows; row++) {
+      const id = (column * bandCount + band) * rows + row;
+      const p = id * 4;
+      const g = id * 3;
+      const u = (column + 0.5) / columns;
+      const v = (row + 0.5) / rows;
+      const x = width * (u - 0.5);
+      const boundary = (index) => 0.017 * Math.sin(x * 3.4 + index * 3)
+        + 0.012 * Math.sin(x * 8.3 + index);
+      const edgeReach = Math.pow(Math.abs(v - 0.5) * 2, 4);
+      position[p] = x + (random() - 0.5) * (0.12 + 0.08 * edgeReach);
+      position[p + 1] = 0.38 + random() * 0.90;
+      position[p + 2] = bandWidth * (band + v - 1.5)
+        + boundary(band) * (1 - v) + boundary(band + 1) * v
+        + (random() - 0.5) * (0.095 + 0.10 * edgeReach);
+      position[p + 3] = random() * 6.283;
+      grain[g] = stage.scale*(0.026 + 0.021 * Math.pow(random(), 1.2));
+      grain[g + 1] = band;
+      grain[g + 2] = random();
+      initialColorCounts[band]++;
+      ownerCell[(band*rows+row)*materialCols+column]=id;clampFlag(id);
+    }
+  }
+}
+postMessage({ grain: grain.slice() });
+
+function stencilAt(x, z) {
+  const col = Math.floor((x / stencilWidth + 0.5) * stencil.width);
+  const row = Math.floor((z / stencilDepth + 0.5) * stencil.height);
+  if (col < 0 || col >= stencil.width || row < 0 || row >= stencil.height) return 255;
+  return samples[row * stencil.width + col];
+}
+
+function restrictToStencil(id,settled=false) {
+  const p=id*4,g=id*3,tone=grain[g+1],rad=grain[g],reach=rad*crystalFootprint+.000002;
+  const k=9.3/13, projected=reach*Math.hypot(1,k);
+  let y=position[p+1];
+  // A falling grain may legitimately pass in front of the picture. Once it
+  // lands, its whole projected crystal must also fit, not only its ground disc.
+  const atBed=settled;
+  const fits=(x,z,h=y)=>colorClearance(x,z,tone,reach)>=reach&&(!atBed||
+    colorClearance(x,z-k*h,tone,projected)>=projected);
+  if(fits(position[p],position[p+2]))return;
+  let ax=previous[g],az=previous[g+2],bx=position[p],bz=position[p+2];
+  if(!fits(ax,az)){
+    ax=stencilOrigins[id*2];az=stencilOrigins[id*2+1];
+    if(atBed&&!fits(ax,az)){
+      let lo=rad,hi=y;
+      for(let j=0;j<7;j++){const v=(lo+hi)/2;if(fits(ax,az,v))lo=v;else hi=v;}
+      y=position[p+1]=previous[g+1]=Math.fround(lo);
+    }
+  }
+  for(let i=0;i<6;i++){const x=Math.fround((ax+bx)/2),z=Math.fround((az+bz)/2);
+    if(fits(x,z)){ax=x;az=z;}else{bx=x;bz=z;}}
+  position[p]=previous[g]=ax;position[p+2]=previous[g+2]=az;
+}
+function gridCell(p) {
+  return Math.floor((position[p] + 10*stage.scale) * inverseCellWidth)
+    + cellCountX * Math.floor((position[p + 2] + 7*stage.scale) * inverseCellWidth);
+}
+
+function emit(end) {
+  while (count < end) {
+    const p = count * 4;
+    const g = count * 3;
+    previous[g] = position[p] - (random() - 0.5) * 0.010;
+    previous[g + 1] = position[p + 1];
+    previous[g + 2] = position[p + 2] - (random() - 0.5) * 0.010;
+    active[activeCount++] = count++;
+  }
+}
+
+function solveContacts(id, first, resting) {
+  const p = id * 4;
+  const radius = grain[id * 3];
+  for (let other = first ?? -1; other !== -1; other = next[other]) {
+    if (!resting && other >= id) continue;
+    const q = other * 4;
+    const separation = radius + grain[other * 3];
+    const dy = position[p + 1] - position[q + 1];
+    if (Math.abs(dy) >= separation) continue;
+    const dx = position[p] - position[q];
+    const dz = position[p + 2] - position[q + 2];
+    const distanceSquared = dx * dx + dy * dy + dz * dz;
+    if (distanceSquared >= separation * separation || distanceSquared < 1e-12) continue;
+
+    const distance = Math.sqrt(distanceSquared);
+    const correction = (separation - distance) / distance * (resting ? 0.92 : 0.46);
+    const pushX = dx * correction;
+    const pushY = dy * correction;
+    const pushZ = dz * correction;
+    position[p] += pushX;
+    position[p + 1] += pushY;
+    position[p + 2] += pushZ;
+    if (!resting) {
+      position[q] -= pushX;
+      position[q + 1] -= pushY;
+      position[q + 2] -= pushZ;
+    }
+  }
+}
+
+function step() {
+  tick++;
+  const span = stencil?.width ?? columns;
+  const emittedColumns = Math.min(span, Math.ceil(tick * span / 345));
+  emit(stencil ? emissionEnds[emittedColumns] : emittedColumns * rows * bandCount);
+  for (let i = 0; i < activeCount; i++) {
+    const id = active[i];
+    const p = id * 4;
+    const g = id * 3;
+    const x = position[p];
+    const y = position[p + 1];
+    const z = position[p + 2];
+    const floor = y <= grain[g] + 0.001;
+    const damping = floor ? 0.66 : 0.94;
+    const vx = Math.max(-0.013, Math.min(0.013, (x - previous[g]) * damping));
+    const vz = Math.max(-0.013, Math.min(0.013, (z - previous[g + 2]) * damping));
+    position[p] = x + vx;
+    position[p + 1] = Math.max(grain[g], y + (y - previous[g + 1]) * 0.94 - 9.81 * timeStep ** 2);
+    position[p + 2] = z + vz;
+    previous[g] = x;
+    previous[g + 1] = y;
+    previous[g + 2] = z;
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    movingHeads.fill(-1);
+    for (let i = 0; i < activeCount; i++) {
+      const id = active[i];
+      const cell = gridCell(id * 4);
+      next[id] = movingHeads[cell];
+      movingHeads[cell] = id;
+    }
+    for (let i = 0; i < activeCount; i++) {
+      const id = active[i];
+      const p = id * 4;
+      const center = gridCell(p);
+      for (let dz = -cellCountX; dz <= cellCountX; dz += cellCountX) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const cell = center + dx + dz;
+          solveContacts(id, movingHeads[cell], false);
+          solveContacts(id, restingHeads[cell], true);
+        }
+      }
+    }
+    // A later pair in the same pass can push an already visited grain down.
+    for (let i = 0; i < activeCount; i++) {
+      const id = active[i];
+      const height = id * 4 + 1;
+      position[height] = Math.max(grain[id * 3], position[height]);
+      if (stencil) restrictToStencil(id);else clampFlag(id);
+    }
+  }
+
+  let remaining = 0;
+  for (let i = 0; i < activeCount; i++) {
+    const id = active[i];
+    const p = id * 4;
+    const g = id * 3;
+    const dx = position[p] - previous[g];
+    const dy = position[p + 1] - previous[g + 1];
+    const dz = position[p + 2] - previous[g + 2];
+    position[p + 3] += (dx - dz) / grain[g] * 0.72;
+    const slow = dx * dx + dy * dy + dz * dz < 0.0018 ** 2;
+    still[id] = slow ? still[id] + 1 : 0;
+    // A constrained last crystal can oscillate between two already-sleeping contacts.
+    // Once emission is long over, settle only these remaining seeds onto their valid authored bed.
+    if(stencil && count===total && tick>=960 && still[id]<22){
+      position[p]=stencilOrigins[id*2];position[p+2]=stencilOrigins[id*2+1];
+      position[p+1]=grain[g];still[id]=22;
+    }
+    if (still[id] >= 22) {
+      if(stencil)restrictToStencil(id,true);
+      const cell = gridCell(p);
+      next[id] = restingHeads[cell];
+      restingHeads[cell] = id;
+    } else {
+      active[remaining++] = id;
+    }
+  }
+  activeCount = remaining;
+}
+
+// The bed index stays fixed while grains roll a short distance or take off.
+// Ground queries include this short travel in their search radius.
+const status = new Uint8Array(total);
+let materialRevision=0;
+const access=makeSandAccess(materialCols,materialRows,stage.artWidth,stage.artDepth,ownerCell,
+  id=>status[id]===0?grain[id*3+1]:-1);
+// The loose flag is not an immutable raster: grains can land one or two
+// cells from their authored column and later move toward the mouth. Query its
+// actual settled spatial index, not obsolete source-cell ownership.
+let flagPainted=false;
+function flagRay(ax,az,bx,bz,color){
+  const clearance=.14;
+  const lo=bandWidth*(color-1.5),hi=lo+bandWidth;
+  if(!stencil&&!flagPainted && Math.min(az,bz)>=lo+clearance && Math.max(az,bz)<=hi-clearance)return true;
+  const dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
+  const stepCount=Math.max(1,Math.ceil(Math.sqrt(len2)*inverseCellWidth));
+  let prevX=-200,prevZ=-200;
+  for(let i=0;i<=stepCount;i++){
+    const cx=cellX(ax+dx*i/stepCount),cz=cellZ(az+dz*i/stepCount);
+    if(cx===prevX&&cz===prevZ)continue;prevX=cx;prevZ=cz;
+    for(let row=Math.max(0,cz-2);row<=Math.min(cellCountZ-1,cz+2);row++)
+      for(let col=Math.max(0,cx-2);col<=Math.min(cellCountX-1,cx+2);col++)
+        for(let id=restingHeads[row*cellCountX+col];id!==-1;id=next[id]){
+          if(status[id]!==0||grain[id*3+1]===color)continue;
+          const p=id*4,rx=position[p]-ax,rz=position[p+2]-az;
+          const t=len2?Math.max(0,Math.min(1,(rx*dx+rz*dz)/len2)):0;
+          const r=grain[id*3];
+          if((rx-dx*t)**2+(rz-dz*t)**2<r*r)return false;
+        }
+  }
+  return true;
+}
+// Only on a nearly empty board, stale source-cell ownership can strand two
+// grains inside each other's logical cell. Normal walls still use supercover.
+// For such an exact target, ray-test the actual grain surface and current
+// foreign radii instead of treating its old source cell as physically occupied.
+function tailPhysicalRay(ax,az,bx,bz,color){
+  if(!stencil||stock.reduce((n,v)=>n+v,0)>8||access.ray(bx,bz,bx,bz,color))return false;
+  let radius=0;
+  groundInCircle(bx,bz,1e-5,(id)=>{if(grain[id*3+1]===color)radius=grain[id*3];});
+  if(radius<=0)return false;
+  const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+  if(len>1e-8){const k=Math.max(0,1-radius*.85/len);bx=ax+dx*k;bz=az+dz*k;}
+  return flagRay(ax,az,bx,bz,color);
+}
+function materialRay(ax,az,bx,bz,color){
+  return stencil?(access.ray(ax,az,bx,bz,color)||tailPhysicalRay(ax,az,bx,bz,color)):flagRay(ax,az,bx,bz,color);
+}
+function visible(ax,az,bx,bz,color){
+  if(stencil){
+    if(access.clear(ax,az,bx,bz,color))return true;
+    if(!tailPhysicalRay(ax,az,bx,bz,color))return false;
+    const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.08)return true;
+    const a=Math.min(.09,.1*len),ox=dz/len*a,oz=-dx/len*a;
+    return tailPhysicalRay(ax+ox,az+oz,bx,bz,color)&&tailPhysicalRay(ax-ox,az-oz,bx,bz,color);
+  }
+  if(!flagRay(ax,az,bx,bz,color))return false;
+  const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.08)return true;
+  const a=Math.min(.09,.1*len),ox=dz/len*a,oz=-dx/len*a;
+  return flagRay(ax+ox,az+oz,bx,bz,color)&&flagRay(ax-ox,az-oz,bx,bz,color);
+}
+function trafficKey(me){return materialRevision+':'+vehicles.filter(v=>v!==me)
+  .map(v=>[v.id,Math.round(v.pose.x*3),Math.round(v.pose.z*3),Math.round(v.pose.yaw*2)].join('/')).join(',');}
+const liftCharge = new Float32Array(total);
+const lastExposed = new Uint32Array(total);
+const creep = new Float32Array(total);
+const edgeByColumn = new Float32Array(cellCountX);
+const maxCreep = 0.067;
+const groundPadding = maxCreep + 0.061;
+const vehicles = [];
+const yard = createSandYard(bandCount,stage.dockZ);
+let driving = null;
+const stock = Int32Array.from(initialColorCounts);
+const manual = { active: false, x: 0, z: 0, credit: 0, flights: [] };
+const paintQueue = [];
+const brushRadius = 0.43;
+
+const cellX = x => Math.floor((x + 10*stage.scale) * inverseCellWidth);
+const cellZ = z => Math.floor((z + 7*stage.scale) * inverseCellWidth);
+function smooth(value) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
+
+function overlapsBody(x, z, sin, cos, grainX, grainZ, radius) {
+  const across = (grainX - x) * cos - (grainZ - z) * sin;
+  const forward = (grainX - x) * sin + (grainZ - z) * cos;
+  const dx = Math.max(0, Math.abs(across) - rig.halfWidth*stage.robotScale);
+  const dz = Math.max(0, Math.abs(forward) - rig.halfLength*stage.robotScale);
+  return dx * dx + dz * dz < radius * radius;
+}
+
+function vehicleOverlap(x, z, yaw, other, margin) {
+  const across = [Math.cos(yaw), -Math.sin(yaw)];
+  const along = [Math.sin(yaw), Math.cos(yaw)];
+  const otherAcross = [Math.cos(other.yaw), -Math.sin(other.yaw)];
+  const otherAlong = [Math.sin(other.yaw), Math.cos(other.yaw)];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const separation = [other.x - x, other.z - z];
+  if (Math.hypot(...separation) > 1.75 + margin) return false;
+  return [across, along, otherAcross, otherAlong].every(axis => Math.abs(dot(axis, separation))
+    < rig.halfWidth*stage.robotScale * (Math.abs(dot(axis, across)) + Math.abs(dot(axis, otherAcross)))
+    + rig.halfLength*stage.robotScale * (Math.abs(dot(axis, along)) + Math.abs(dot(axis, otherAlong))) + 0.045 + margin);
+}
+
+function blocked(x, z, yaw, margin = 0, color = -1) {
+  if (!insideDriveArea(x, z)) return true;
+  for (const other of vehicles) {
+    if (other !== driving && vehicleOverlap(x, z, yaw, other.pose, margin)) return true;
+  }
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  const width = Math.abs(cos) * rig.halfWidth*stage.robotScale + Math.abs(sin) * rig.halfLength*stage.robotScale + groundPadding + margin;
+  const depth = Math.abs(sin) * rig.halfWidth*stage.robotScale + Math.abs(cos) * rig.halfLength*stage.robotScale + groundPadding + margin;
+  for (let row = Math.max(0, cellZ(z - depth)); row <= Math.min(cellCountZ - 1, cellZ(z + depth)); row++) {
+    for (let col = Math.max(0, cellX(x - width)); col <= Math.min(cellCountX - 1, cellX(x + width)); col++) {
+      for (let id = restingHeads[row * cellCountX + col]; id !== -1; id = next[id]) {
+        if (status[id] !== 0) continue;
+        const p = id * 4;
+        const radius = grain[id * 3] + 0.012 + margin;
+        if (overlapsBody(x, z, sin, cos, position[p], position[p + 2], radius)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function seamDistance(color, z) {
+  if (stencil) return 0.19;
+  if (color === 1) return Math.abs(Math.abs(z) - bandWidth * 0.5);
+  return Math.abs(z - (color === 2 ? 1 : -1) * bandWidth * 0.5);
+}
+
+function groundInCircle(x, z, radius, visit) {
+  const padding = radius + maxCreep;
+  const right = Math.min(cellCountX - 1, cellX(x + padding));
+  const bottom = Math.min(cellCountZ - 1, cellZ(z + padding));
+  for (let row = Math.max(0, cellZ(z - padding)); row <= bottom; row++) {
+    for (let col = Math.max(0, cellX(x - padding)); col <= right; col++) {
+      for (let id = restingHeads[row * cellCountX + col]; id !== -1; id = next[id]) {
+        if (status[id] !== 0) continue;
+        const p = id * 4;
+        const dx = x - position[p];
+        const dz = z - position[p + 2];
+        const distance = Math.hypot(dx, dz);
+        if (distance <= radius) visit(id, p, distance, dx, dz);
+      }
+    }
+  }
+}
+
+function paintGround(x, z) {
+  let closest = Infinity;
+  let color = -1;
+  groundInCircle(x, z, brushRadius, (id, _p, distance) => {
+    if (distance >= closest) return;
+    closest = distance;
+    color = grain[id * 3 + 1];
+  });
+  if (color < 0) return false;
+  const nextColor = (color + 1) % bandCount;
+  let changed = 0;
+  groundInCircle(x, z, brushRadius, id => {
+    if (grain[id * 3 + 1] !== color) return;
+    grain[id * 3 + 1] = nextColor;
+    // A changed grain starts responding to its new vacuum from rest.
+    liftCharge[id] = 0;
+    changed++;
+  });
+  if(changed){materialRevision++;if(!stencil)flagPainted=true;}
+  stock[color] -= changed;
+  stock[nextColor] += changed;
+  postMessage({ grain: grain.slice() });
+  return true;
+}
+
+function pullAtCursor() {
+  if (manual.active) {
+    manual.credit = Math.min(7, manual.credit + 575 * timeStep);
+    groundInCircle(manual.x, manual.z, 0.59, (id, p, distance, dx, dz) => {
+      if (manual.credit < 1) return;
+      const force = smooth(1 - distance / 0.59);
+      const elapsed = tick - lastExposed[id];
+      lastExposed[id] = tick;
+      if (elapsed > 1) liftCharge[id] *= Math.exp(-(elapsed - 1) * 0.061);
+      const friction = 0.064 + grain[id * 3 + 2] * 0.04;
+      liftCharge[id] = Math.max(0, liftCharge[id] + (force - friction) * 18 * timeStep);
+      const roll = Math.min(Math.max(0, maxCreep - creep[id]), distance, force * 0.30 * timeStep);
+      if (distance > 0.001 && roll > 0) {
+        const x = position[p] + dx * roll / distance;
+        const z = position[p + 2] + dz * roll / distance;
+        const radius = grain[id * 3] + 0.012;
+        if (vehicles.every(({ pose }) => !overlapsBody(pose.x, pose.z, Math.sin(pose.yaw), Math.cos(pose.yaw), x, z, radius))) {
+          position[p] = x;
+          position[p + 2] = z;
+          position[p + 3] += roll / radius;
+          creep[id] += roll;
+        }
+      }
+      if (liftCharge[id] < 0.52 + grain[id * 3] * 5.2 || force <= friction) return;
+      status[id] = 1;materialRevision++;
+      manual.credit--;
+      stock[grain[id * 3 + 1]]--;
+      manual.flights.push({
+        id, x: manual.x, z: manual.z, vx: 0, vy: 0.35, vz: 0, age: 0, detaching: true, detour: 0,
+      });
+    });
+  }
+  let flying = 0;
+  for (const flight of manual.flights) {
+    const p = flight.id * 4;
+    const dx = flight.x - position[p];
+    const dz = flight.z - position[p + 2];
+    flight.age += timeStep;
+    flight.detaching = flight.age < 0.13;
+    flight.vx += (168 * dx - 15 * flight.vx) * timeStep;
+    flight.vy += (235 * (0.32 - position[p + 1]) - 9.81 - 15 * flight.vy) * timeStep;
+    flight.vz += (168 * dz - 15 * flight.vz) * timeStep;
+    position[p] += flight.vx * timeStep;
+    position[p + 1] = Math.max(grain[flight.id * 3], position[p + 1] + flight.vy * timeStep);
+    position[p + 2] += flight.vz * timeStep;
+    contactWithBed(flight, dx, dz);
+    position[p + 3] += (flight.vx - flight.vz) * timeStep / grain[flight.id * 3];
+    if (Math.hypot(position[p] - flight.x, position[p + 2] - flight.z) < 0.09 && position[p + 1] > 0.23) {
+      status[flight.id] = 2;
+      position[p + 1] = -2;
+    } else {
+      manual.flights[flying++] = flight;
+    }
+  }
+  manual.flights.length = flying;
+}
+
+function pickUp(vehicle) {
+  const { pose: vacuum, color, flights } = vehicle;
+  const { mouthX, mouthZ, mouthYaw } = vacuum;
+  const sin = Math.sin(mouthYaw);
+  const cos = Math.cos(mouthYaw);
+  const bodySin = Math.sin(vacuum.yaw);
+  const bodyCos = Math.cos(vacuum.yaw);
+  const seamFlow = 1 - smooth((seamDistance(color, mouthZ) - 0.23) / 0.49);
+  const fieldWidth = 0.76;
+  const fieldDepth = reach + 0.24 + 0.19 * seamFlow;
+  const behind = 0.43;
+  const left = Math.max(0, cellX(mouthX + Math.min(-sin * behind, sin * fieldDepth) - Math.abs(cos) * fieldWidth - groundPadding));
+  const right = Math.min(cellCountX - 1, cellX(mouthX + Math.max(-sin * behind, sin * fieldDepth) + Math.abs(cos) * fieldWidth + groundPadding));
+  const near = Math.min(cellCountZ - 1, cellZ(mouthZ + Math.max(-cos * behind, cos * fieldDepth) + Math.abs(sin) * fieldWidth + groundPadding));
+  const far = Math.max(0, cellZ(mouthZ + Math.min(-cos * behind, cos * fieldDepth) - Math.abs(sin) * fieldWidth - groundPadding));
+  edgeByColumn.fill(-Infinity);
+  const shieldingColumn = (x, z) => Math.floor((vehicle.localX(x, z) + 10*stage.scale) * inverseCellWidth);
+  for (let z = near; z >= far; z--) {
+    for (let col = left; col <= right; col++) {
+      for (let id = restingHeads[z * cellCountX + col]; id !== -1; id = next[id]) {
+        if (status[id] !== 0) continue;
+        const p = id * 4;
+        const column = shieldingColumn(position[p], position[p + 2]);
+        edgeByColumn[column] = Math.max(edgeByColumn[column], vehicle.localZ(position[p], position[p + 2]));
+      }
+    }
+  }
+  for (let z = near; z >= far; z--) {
+    for (let col = left; col <= right; col++) {
+      for (let id = restingHeads[z * cellCountX + col]; id !== -1; id = next[id]) {
+        if (status[id] !== 0 || grain[id * 3 + 1] !== color) continue;
+        const p = id * 4;
+        const relativeX = position[p] - mouthX;
+        const relativeZ = position[p + 2] - mouthZ;
+        const across = relativeX * cos - relativeZ * sin;
+        const depth = relativeX * sin + relativeZ * cos;
+        const column = shieldingColumn(position[p], position[p + 2]);
+        const shielding = smooth(1 - (edgeByColumn[column] - vehicle.localZ(position[p], position[p + 2]) - 0.045) / 0.23);
+        const seam = seamFlow * smooth((seamWidth + 0.10 - seamDistance(color, position[p + 2])) / 0.16);
+        const side = Math.max(0, Math.abs(across) - 0.17);
+        const outerFlow = smooth(1 - Math.max(0, depth - 0.08) / fieldDepth)
+          * smooth(1 - side / (fieldWidth - 0.25))
+          * smooth((depth + behind) / 0.26) * Math.max(shielding, seam)
+          * vehicle.frontWeight(position[p], position[p + 2]);
+        // The floor under the tilted opening is the strongest part of the
+        // intake, including when a different color forms the visible edge.
+        const floorIntercept = Math.max(0, vacuum.mouthY - position[p + 1]) / Math.tan(vacuum.pitch);
+        const coreDistance = Math.hypot(across / 0.58, (depth - floorIntercept) / 0.54);
+        const core = 1.18 * smooth(1 - coreDistance);
+        const pressure = Math.max(core, outerFlow) * vacuum.flow;
+        if (pressure <= 0 || !visible(vacuum.x,vacuum.z,position[p],position[p+2],color)
+          || !materialRay(mouthX,mouthZ,position[p],position[p+2],color)) continue;
+
+        vehicle.noteExposed(id,pressure);
+        const elapsed = tick - lastExposed[id];
+        lastExposed[id] = tick;
+        const friction = 0.11 + 0.08 * grain[id * 3 + 2];
+        const liftPressure = pressure * smooth((fieldWidth - Math.abs(across)) / 0.26);
+        const charge = elapsed > 1 ? liftCharge[id] * Math.exp(-(elapsed - 1) * 0.06) : liftCharge[id];
+        liftCharge[id] = Math.max(0, charge + (liftPressure - friction) * 16 * timeStep);
+
+        const channel = clamp(across * 0.34, -0.128, 0.128);
+        const rollSpeed = pressure * (0.12 + 0.52 * pressure + 0.25 * seam);
+        const roll = Math.min(Math.max(0, maxCreep - creep[id]), rollSpeed * timeStep);
+        const sideStep = (channel - across) * roll;
+        const lengthStep = Math.sign(depth) * Math.min(Math.abs(depth), roll);
+        const dx = cos * sideStep - sin * lengthStep;
+        const dz = -sin * sideStep - cos * lengthStep;
+        const canRoll = !overlapsBody(vacuum.x, vacuum.z, bodySin, bodyCos, position[p] + dx,
+          position[p + 2] + dz, grain[id * 3] + 0.012);
+        if (canRoll) {
+          position[p] += dx;
+          position[p + 2] += dz;
+          position[p + 3] += (dz - dx) / grain[id * 3];
+          creep[id] += Math.hypot(dx, dz);
+        }
+
+        const resistance = 0.58 + 5.2 * grain[id * 3];
+        if (vehicle.pickupCredit < 1 || liftCharge[id] < resistance || liftPressure <= friction) continue;
+        status[id] = 1;materialRevision++;
+        vehicle.takeGrain();
+        flights.push({
+          id, vx: canRoll ? dx / timeStep : 0, vy: seam * 0.65, vz: canRoll ? dz / timeStep : 0,
+          age: 0, channel, detaching: seam > 0.25 || core > 0.42, detour: 0,
+          origin: [position[p], position[p + 1], position[p + 2]],
+        });
+      }
+    }
+  }
+}
+
+function contactWithBed(grainFlight, aimX, aimZ) {
+  const { id } = grainFlight;
+  const p = id * 4;
+  const col = cellX(position[p]);
+  const row = cellZ(position[p + 2]);
+  const radius = grain[id * 3];
+  let blockedForward = false;
+  if (position[p + 1] > 0.25) return;
+  for (let z = Math.max(0, row - 2); z <= Math.min(cellCountZ - 1, row + 2); z++) {
+    for (let x = Math.max(0, col - 2); x <= Math.min(cellCountX - 1, col + 2); x++) {
+      for (let other = restingHeads[z * cellCountX + x]; other !== -1; other = next[other]) {
+        if (status[other] !== 0) continue;
+        const q = other * 4;
+        // The rolling, faceted grain can slip through gaps smaller than its
+        // original packing sphere. The grain bed keeps its full collision size.
+        const separation = radius * 0.78 + grain[other * 3];
+        const dy = position[p + 1] - position[q + 1];
+        if (Math.abs(dy) >= separation) continue;
+        const dx = position[p] - position[q];
+        const dz = position[p + 2] - position[q + 2];
+        const distance = Math.hypot(dx, dy, dz);
+        if (distance >= separation || distance < 1e-6) continue;
+        const looseContact = (grainFlight.detaching || grainFlight.detour > 0) && dy < 0;
+        const penetration = (separation - distance) / distance * (looseContact ? 0.12 : 1);
+        position[p] += dx * penetration;
+        position[p + 1] = Math.max(radius, position[p + 1] + dy * penetration);
+        position[p + 2] += dz * penetration;
+        const inward = (grainFlight.vx * dx + grainFlight.vy * dy + grainFlight.vz * dz) / distance;
+        if (inward < 0) {
+          blockedForward ||= aimX * dx + aimZ * dz < -0.003;
+          const correction = (looseContact ? 0.17 : 1.05) * inward / distance;
+          grainFlight.vx -= correction * dx;
+          grainFlight.vy -= correction * dy;
+          grainFlight.vz -= correction * dz;
+        }
+      }
+    }
+  }
+  if (blockedForward) grainFlight.detour = 0.075;
+}
+
+function flyToNozzle(vehicle) {
+  const { pose: vacuum, mouthVelocity, flights } = vehicle;
+  const sin = Math.sin(vacuum.mouthYaw);
+  const cos = Math.cos(vacuum.mouthYaw);
+  const pitchSin = Math.sin(vacuum.pitch);
+  const pitchCos = Math.cos(vacuum.pitch);
+  let flying = 0;
+  for (const grainFlight of flights) {
+    const { id, channel } = grainFlight;
+    const p = id * 4;
+    const radius = grain[id * 3];
+    grainFlight.age += timeStep;
+    grainFlight.detaching = (grainFlight.detaching && grainFlight.age < 0.14 && position[p + 1] < 0.21)
+      || (grainFlight.age > 0.33 && position[p + 1] < 0.23);
+    grainFlight.detour = Math.max(0, grainFlight.detour - timeStep);
+    const relativeX = position[p] - vacuum.mouthX;
+    const relativeZ = position[p + 2] - vacuum.mouthZ;
+    const depth = relativeX * sin + relativeZ * cos;
+    const inward = 0.096;
+    const dx = cos * channel - inward * pitchCos * sin - relativeX;
+    const dz = -sin * channel - inward * pitchCos * cos - relativeZ;
+    const lifting = grainFlight.detour > 0 && depth > 0.035;
+    const lift = clamp(depth / 0.24, 0, 1);
+    const height = vacuum.mouthY + inward * pitchSin - 0.08 * lift + 0.038
+      + (grainFlight.detaching || lifting ? 0.047 : 0);
+    const dy = height - position[p + 1];
+    const pull = grainFlight.detaching || lifting ? 83 : 199;
+    grainFlight.vx += (dx * pull + (mouthVelocity.x - grainFlight.vx) * 17) * timeStep;
+    grainFlight.vy += (dy * 255 - 9.81 + (mouthVelocity.y - grainFlight.vy) * 18) * timeStep;
+    grainFlight.vz += (dz * pull + (mouthVelocity.z - grainFlight.vz) * 17) * timeStep;
+    position[p] += grainFlight.vx * timeStep;
+    position[p + 1] = Math.max(radius, position[p + 1] + grainFlight.vy * timeStep);
+    position[p + 2] += grainFlight.vz * timeStep;
+    contactWithBed(grainFlight, -sin, -cos);
+    position[p + 3] += (grainFlight.vz + grainFlight.vx) * timeStep / radius;
+    const x = position[p] - vacuum.mouthX;
+    const y = position[p + 1] - vacuum.mouthY;
+    const z = position[p + 2] - vacuum.mouthZ;
+    const horizontal = x * sin + z * cos;
+    const openingHeight = horizontal * pitchSin + y * pitchCos;
+    const width = 0.146 + 0.066 * clamp((openingHeight + 0.12) / 0.24, 0, 1);
+    if (horizontal * pitchCos - y * pitchSin <= radius - 0.016
+        && Math.abs(x * cos - z * sin) < width && Math.abs(openingHeight) < 0.129) {
+      status[id] = 2;vehicle.acceptGrain(grainFlight.origin[0],grainFlight.origin[2]);
+      position[p + 1] = -2;
+    } else if (grainFlight.age > 0.94) {
+      const [x0, y0, z0] = grainFlight.origin;
+      if (vehicles.every(({ pose }) => !overlapsBody(pose.x, pose.z, Math.sin(pose.yaw), Math.cos(pose.yaw),
+        x0, z0, radius + 0.016))) {
+        position.set(grainFlight.origin, p);
+        status[id] = 0;materialRevision++;
+        liftCharge[id] = 0;
+        vehicle.changeCount(1,id);
+      } else {
+        flights[flying++] = grainFlight;
+      }
+    } else {
+      flights[flying++] = grainFlight;
+    }
+  }
+  flights.length = flying;
+}
+
+function cleanStep() {
+  if (paintQueue.length) {
+    for (const [x, z] of paintQueue.splice(0)) paintGround(x, z);
+  }
+  pullAtCursor();
+  for (const vehicle of vehicles) {
+    if (!vehicle.launched || vehicle.finished) continue;
+    driving = vehicle;
+    vehicle.update();
+    if (vehicle.remaining > 0 && vehicle.pose.flow > 0) pickUp(vehicle);
+    flyToNozzle(vehicle);
+    driving = null;
+  }
+}
+
+let settling=true, paused=false, speed=1, timer=null, last=performance.now(), credit=0, acks=[];
+const hasWork=()=>settling||yard.hasWork()||vehicles.some(v=>v.flights.length||v.needsWake)||manual.active||manual.flights.length>0||paintQueue.length>0;
+let clearedLevel=false;
+function confirmedLevelClear(){
+  // stock decreases at lift-off; only settled, absorbed grains can finish a level.
+  if(!clearedLevel && total>0 && count===total && !settling && stock.every(n=>n===0)
+     && !manual.flights.length && !vehicles.some(v=>v.flights.length) && !yard.slots.some(Boolean)
+     && status.every(s=>s===2))clearedLevel=true;
+  return clearedLevel;
+}
+function sendFrame(){
+  const state=position.slice(0,count*4), view=yard.snapshot();
+  postMessage({state,levelCleared:confirmedLevelClear(),vehicles:view.poses,slots:view.slots,trays:view.trays,acks:acks.splice(0),tick,paused,speed,resting:paused||!hasWork()},[state.buffer]);
+}
+function advanceYard(){
+  yard.advance(timeStep,!settling,j=>{
+    // A previous vacuum may still be leaving this physical dock. Keep the new lease.
+    if(vehicles.some(v=>vehicleOverlap(j.x,j.z,j.yaw,v.pose,0.01)))return null;
+    const v=makeVacuumController(j.color,j.id,j.x,j.z,j.yaw);
+    vehicles.push(v);v.launch();return v;
+  },j=>{
+    const v=j.controller;
+    if(!v.finished||vehicles.some(other=>other.color===v.color&&other.flights.length))return false;
+    vehicles.splice(vehicles.indexOf(v),1);return true;
+  });
+}
+function run(){
+  timer=null;const now=performance.now();
+  if(!paused){
+    credit=Math.min(18,credit+Math.max(0,now-last)*speed/(1000*timeStep));
+    const steps=Math.floor(credit);credit-=steps;
+    for(let i=0;i<steps;i++){
+      if(settling){step();settling=count!==total||activeCount!==0;}
+      else {tick++;cleanStep();}
+      advanceYard();
+    }
+  }
+  last=now;sendFrame();
+  if(!paused&&hasWork())timer=setTimeout(run,Math.max(0,28-(performance.now()-now)));
+}
+function wake(){if(timer===null&&!paused){last=performance.now();timer=setTimeout(run,0);}}
+self.onmessage=({data})=>{
+  if(data.controls){
+    paused=!!data.paused;speed=data.speed===3?3:1;credit=0;last=performance.now();
+    if(timer!==null){clearTimeout(timer);timer=null;}
+    if(paused)manual.active=false;
+    sendFrame();if(!paused&&hasWork())wake();return;
+  }
+  if(Number.isInteger(data.dispatch)){
+    if(!paused)yard.select(data.dispatch);acks.push(data.dispatch);sendFrame();
+  } else if(data.suction===false){manual.active=false;}
+  else if(!paused&&Number.isFinite(data.x)&&Number.isFinite(data.z)){
+    const x=clamp(data.x,-11,11), z=clamp(data.z,-9,10);
+    if(data.paint===true)paintQueue.push([x,z]);if(data.suction===true)Object.assign(manual,{active:true,x,z});
+  }
+  if(hasWork())wake();
+};
+run();
+</script>
+
+<script src="vacuum-model/sand-home.js"></script>
+<script type="module">
+if(document.documentElement.dataset.page==="game"){
+const requestedStencil = new URLSearchParams(location.search).get('stencil');
+const selectedStencil = Object.hasOwn(sandLayouts, requestedStencil) ? requestedStencil : 'fox';
+const sandLayout = sandLayouts[selectedStencil];
+const stage = sandStage(sandLayout);
+const levelTag=document.getElementById("level-tag");
+levelTag.textContent=(Object.keys(sandLayouts).indexOf(selectedStencil)+1)+" уровень";
+document.title = sandLayout.name;
+const stencilPicker = document.querySelector('#stencil-picker');
+for (const [id, layout] of Object.entries(sandLayouts)) {
+  const link = document.createElement('a');
+  link.href = '?stencil=' + id;
+  link.textContent = layout.label;
+  if (id === selectedStencil) link.setAttribute('aria-current', 'page');
+  stencilPicker.append(link);
+}
+const canvas = document.querySelector('canvas');
+const gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
+
+function shader(type, source) {
+  const result = gl.createShader(type);
+  gl.shaderSource(result, '#version 300 es\n' + source);
+  gl.compileShader(result);
+  if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(result));
+  return result;
+}
+
+function program(vertex, fragment) {
+  const result = gl.createProgram();
+  const stages = [shader(gl.VERTEX_SHADER, vertex), shader(gl.FRAGMENT_SHADER, fragment)];
+  for (const stage of stages) gl.attachShader(result, stage);
+  gl.linkProgram(result);
+  for (const stage of stages) gl.deleteShader(stage);
+  if (!gl.getProgramParameter(result, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(result));
+  return result;
+}
+
+const lighting = `
+precision highp float;
+uniform highp sampler2DShadow shadowMap;
+uniform vec3 sunDirection;
+uniform float shadowTexel;
+float sunlight(vec4 shadow, float bias) {
+  vec3 uvz = shadow.xyz * 0.5 + 0.5;
+  if (any(lessThan(uvz, vec3(0.0))) || any(greaterThan(uvz, vec3(1.0)))) return 1.0;
+  uvz.z -= bias;
+  vec2 offset = vec2(shadowTexel * 1.35, 0.0);
+  return (texture(shadowMap, uvz) * 2.0
+    + texture(shadowMap, uvz + vec3(offset.xy, 0.0))
+    + texture(shadowMap, uvz - vec3(offset.xy, 0.0))
+    + texture(shadowMap, uvz + vec3(offset.yx, 0.0))
+    + texture(shadowMap, uvz - vec3(offset.yx, 0.0))) / 6.0;
+}
+`;
+
+const grainVertex = `
+precision highp float;
+layout(location=0) in vec3 shape;
+layout(location=1) in vec3 faceNormal;
+layout(location=2) in vec4 pose;
+layout(location=3) in vec3 grain;
+uniform mat4 viewProjection;
+uniform mat4 lightProjection;
+out vec4 shadow;
+out vec3 normal;
+out vec3 world;
+flat out vec2 pigment;
+
+vec3 rotateGrain(vec3 v) {
+  float yaw = fract(grain.z * 36.49) * 6.283;
+  float roll = pose.w;
+  v.yz = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * v.yz;
+  v.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * v.xz;
+  return v;
+}
+void main() {
+  if (pose.y < -1.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  vec3 local = shape * vec3(1.0, 0.90 + 0.16 * grain.z, 1.03 - 0.20 * grain.z);
+  world = rotateGrain(local) * grain.x + pose.xyz;
+  normal = rotateGrain(faceNormal);
+  shadow = lightProjection * vec4(world, 1.0);
+  pigment = grain.yz;
+  gl_Position = viewProjection * vec4(world, 1.0);
+}
+`;
+
+const grains = program(grainVertex, lighting + `
+uniform vec3 eyeDirection;
+uniform vec3 sandColors[8];
+uniform bool stencilPigment;
+in vec4 shadow;
+in vec3 normal;
+in vec3 world;
+flat in vec2 pigment;
+out vec4 color;
+void main() {
+  vec3 n = normalize(normal);
+  float lambert = max(0.0, dot(n, sunDirection));
+  float light = sunlight(shadow, 0.00024);
+  vec3 base = sandColors[int(pigment.x + 0.5)];
+  float tone = fract(pigment.y * 19.61);
+  base *= stencilPigment ? 0.95 + 0.10 * tone : 0.76 + 0.38 * tone;
+  if (!stencilPigment) base = mix(base, vec3(0.95, 0.88, 0.74), 0.22 * pow(pigment.y, 9.0));
+  float fill = 0.53 + 0.17 * max(n.y, 0.0);
+  float incident = fill + (0.12 + 0.42 * lambert) * light;
+  float occlusion = mix(0.84, 1.02, smoothstep(0.0, 0.135, world.y));
+  float glint = pow(max(0.0, dot(n, normalize(sunDirection + eyeDirection))), 45.0);
+  color = vec4(base * incident * occlusion + (stencilPigment ? 0.16 : 0.33) * glint * light * pigment.y, 1.0);
+}
+`);
+
+const depthPass = program(grainVertex, 'precision highp float; void main() {}');
+const air = program(`
+precision highp float;
+uniform mat4 viewProjection;
+uniform vec3 nozzle;
+uniform vec2 direction;
+uniform float pitch;
+uniform float clock;
+uniform float strength;
+out float opacity;
+out float rim;
+void main() {
+  float lane = float(gl_InstanceID);
+  float seed = fract(sin(lane * 103.13 + 19.0) * 43758.5453);
+  float laneX = fract(lane * 0.618) * 2.0 - 1.0;
+  float side = float(gl_VertexID % 2) * 2.0 - 1.0;
+  float t = float(gl_VertexID / 2) / 10.0;
+  float head = fract(clock * (1.45 + seed * 0.85) + lane * 0.713);
+  float u = head - (1.0 - t) * (0.17 + seed * 0.17);
+  float progress = clamp(u, 0.0, 1.0);
+  float gap = 1.0 - progress;
+  float ground = 0.017 + seed * 0.059;
+  float distance = (nozzle.y - ground) / tan(pitch) * gap + (seed - 0.33) * 0.59 * gap * gap;
+  float x = laneX * mix(0.52, 0.14, progress)
+    + sin(progress * 5.2 + seed * 8.0) * 0.062 * (1.0 - progress);
+  float y = mix(ground, nozzle.y, progress) + sin(progress * 3.14) * seed * 0.038;
+  float width = (0.009 + seed * 0.008) * sin(t * 3.1416);
+  vec2 across = vec2(direction.y, -direction.x);
+  vec2 plane = nozzle.xz + across * (x + width * side) + direction * distance;
+  vec3 world = vec3(plane.x, y + width * side * 0.42, plane.y);
+  opacity = sin(3.1416 * t) * smoothstep(0.04, 0.28, progress)
+    * (1.0 - smoothstep(0.86, 1.0, progress)) * (0.26 + seed * 0.30) * strength;
+  rim = side;
+  gl_Position = viewProjection * vec4(world, 1.0);
+}
+`, `
+precision highp float;
+in float opacity;
+in float rim;
+out vec4 color;
+void main() {
+  color = vec4(0.49, 0.70, 0.79, opacity * (1.0 - abs(rim) * 0.72));
+}
+`);
+
+const floor = program(`
+layout(location=0) in vec3 world;
+uniform mat4 viewProjection;
+uniform mat4 lightProjection;
+out vec4 shadow;
+out vec2 boardPos;
+void main() {
+  boardPos = world.xz;
+  shadow = lightProjection * vec4(world, 1.0);
+  gl_Position = viewProjection * vec4(world, 1.0);
+}
+`, lighting + `
+in vec4 shadow;
+in vec2 boardPos;
+uniform float night;
+out vec4 color;
+float noise21(vec2 p){return fract(sin(dot(p,vec2(23.14,91.77)))*6413.37);}
+float boxDist(vec2 p,vec2 b,float radius){vec2 q=abs(p)-b+radius;return length(max(q,0.))+min(max(q.x,q.y),0.)-radius;}
+void main() {
+  vec2 p=boardPos; float row=floor(p.y/.82);
+  vec2 uv=vec2(p.x/4.7+row*.38197,p.y/.82);
+  vec2 seam=min(fract(uv),1.-fract(uv))*vec2(4.7,.82);
+  float aa=max(.008,fwidth(p.y));
+  float joint=smoothstep(.003,.018+aa,min(seam.x,seam.y));
+  float seed=noise21(floor(uv));
+  float fiber=sin(p.y*49.+1.6*sin(p.x*1.41+seed*9.)+.52*sin(p.x*3.1+row));
+  vec3 wood=mix(vec3(.77,.625,.495),vec3(.90,.77,.625),seed*.49+.40)+fiber*.011;
+  wood=mix(wood*.81,wood,joint);
+  wood=mix(wood,wood*vec3(.39,.405,.44),night);
+  color=vec4(wood*mix(.73,1.,sunlight(shadow,.00006)),1.);
+}
+`);
+
+const unit = (vector) => {
+  const length = Math.hypot(...vector);
+  return vector.map(value => value / length);
+};
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+const subtract = (a, b) => a.map((value, i) => value - b[i]);
+
+function projection(eye, halfWidth, halfHeight, near, far) {
+  const z = unit(eye);
+  const x = unit(cross([0, 1, 0], z));
+  const y = cross(z, x);
+  const scaleZ = -2 / (far - near);
+  return new Float32Array([
+    x[0] / halfWidth, y[0] / halfHeight, z[0] * scaleZ, 0,
+    x[1] / halfWidth, y[1] / halfHeight, z[1] * scaleZ, 0,
+    x[2] / halfWidth, y[2] / halfHeight, z[2] * scaleZ, 0,
+    0, 0, -dot(z, eye) * scaleZ - (far + near) / (far - near), 1,
+  ]);
+}
+
+function crystal() {
+  const top = [0.09, 1, 0.04];
+  const bottom = [-0.12, -0.98, 0.09];
+  const ring = [[0.98, 0.14, 0.12], [0.17, -0.09, 1], [-1, 0.12, -0.08], [-0.09, -0.17, -0.95]];
+  const midpoint = (a, b) => unit(a.map((value, i) => value + b[i])).map(
+    (value, axis) => value * (0.92 + 0.12 * Math.sin(17 * value + 8 * axis))
+  );
+  const vertices = [];
+  function face(a, b, c) {
+    const normal = unit(cross(subtract(b, a), subtract(c, a)));
+    if (dot(normal, a) < 0) {
+      face(a, c, b);
+      return;
+    }
+    for (const vertex of [a, b, c]) vertices.push(...vertex, ...normal);
+  }
+  for (let i = 0; i < ring.length; i++) {
+    const b = ring[i];
+    const c = ring[(i + 1) % ring.length];
+    const bc = midpoint(b, c);
+    for (const a of [top, bottom]) {
+      const ab = midpoint(a, b);
+      const ac = midpoint(a, c);
+      face(a, ab, ac);
+      face(b, bc, ab);
+      face(c, ac, bc);
+      face(ab, bc, ac);
+    }
+  }
+  return new Float32Array(vertices);
+}
+
+function buffer(data, usage = gl.STATIC_DRAW) {
+  const result = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, result);
+  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+  return result;
+}
+
+function attribute(index, count, stride, offset, divisor = 0) {
+  gl.enableVertexAttribArray(index);
+  gl.vertexAttribPointer(index, count, gl.FLOAT, false, stride * 4, offset * 4);
+  gl.vertexAttribDivisor(index, divisor);
+}
+
+const grainGeometry = gl.createVertexArray();
+gl.bindVertexArray(grainGeometry);
+const vertices = crystal();
+buffer(vertices);
+attribute(0, 3, 6, 0);
+attribute(1, 3, 6, 3);
+const poses = buffer(0, gl.DYNAMIC_DRAW);
+attribute(2, 4, 4, 0, 1);
+const metadata = buffer(0);
+attribute(3, 3, 3, 0, 1);
+
+const floorGeometry = gl.createVertexArray();
+gl.bindVertexArray(floorGeometry);
+buffer(new Float32Array([-70, -.20, -70, -70, -.20, 70, 70, -.20, -70, 70, -.20, 70]));
+attribute(0, 3, 3, 0);
+
+const airGeometry = gl.createVertexArray();
+
+const depthSize = Math.min(3072, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+const shadowMap = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, shadowMap);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, depthSize, depthSize, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+const shadowBuffer = gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
+gl.drawBuffers([gl.NONE]);
+gl.readBuffer(gl.NONE);
+if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw Error('Shadow framebuffer incomplete');
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+const eye = [0, 13, 9.3];
+const sun = [-4.7, 9.8, -4.2];
+const lightProjection = projection(sun, 12.5, 13.0, -8, 32);
+const uniform = (pass, name) => gl.getUniformLocation(pass, name);
+const matrices = new Map([floor, grains, depthPass, air]
+  .map(pass => [pass, uniform(pass, 'viewProjection')]));
+for (const pass of [floor, grains]) {
+  gl.useProgram(pass);
+  gl.uniformMatrix4fv(uniform(pass, 'lightProjection'), false, lightProjection);
+  gl.uniform3fv(uniform(pass, 'sunDirection'), unit(sun));
+  gl.uniform1i(uniform(pass, 'shadowMap'), 0);
+  gl.uniform1f(uniform(pass, 'shadowTexel'), 1 / depthSize);
+}
+gl.useProgram(grains);
+gl.uniform3fv(uniform(grains, 'eyeDirection'), unit(eye));
+gl.uniform3fv(uniform(grains, 'sandColors[0]'), sandLayout.colors.flatMap(({ rgb }) => rgb.map(value => value / 255)));
+gl.uniform1i(uniform(grains, 'stencilPigment'), sandLayout.mask ? 1 : 0);
+gl.useProgram(depthPass);
+gl.uniformMatrix4fv(matrices.get(depthPass), false, lightProjection);
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.clearColor(1, 1, 1, 1);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+const vehicle = createSandVehicleRenderer(gl, program, lighting, lightProjection, unit(sun), depthSize, unit(eye),
+  sandLayout.mask ? sandLayout.colors : null);
+const nozzleUniform = uniform(air, 'nozzle');
+const directionUniform = uniform(air, 'direction');
+const airPitchUniform = uniform(air, 'pitch');
+const clockUniform = uniform(air, 'clock');
+const strengthUniform = uniform(air, 'strength');
+
+function drawAir(vacuum, camera) {
+  if (vacuum.flow <= 0) return;
+  gl.useProgram(air);
+  gl.bindVertexArray(airGeometry);
+  gl.uniformMatrix4fv(matrices.get(air), false, camera);
+  gl.uniform3f(nozzleUniform, vacuum.mouthX, vacuum.mouthY, vacuum.mouthZ);
+  gl.uniform2f(directionUniform, Math.sin(vacuum.mouthYaw), Math.cos(vacuum.mouthYaw));
+  gl.uniform1f(airPitchUniform, vacuum.pitch);
+  gl.uniform1f(clockUniform, simulationTime);
+  gl.uniform1f(strengthUniform, vacuum.flow);
+  gl.enable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(false);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 22, 38);
+  gl.depthMask(true);
+  gl.enable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+}
+
+let snapshot;
+let count = 0;
+let frame = 0;
+let vehicles;
+let resting = false;
+let viewProjection;
+let groundScale = 1;
+let hasMetadata = false;
+let simulationTime = 0;
+const props=createSandProps(gl,program,lighting,lightProjection,depthSize,stage.side);
+const nightUniform=uniform(floor,'night');
+let propState={dockZ:stage.dockZ,trays:[]};
+function render() {
+  frame = 0;
+  const pixelRatio = Math.min(devicePixelRatio, 2);
+  const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
+  const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const aspect = width / height;
+  // Reserve actual HUD space, then frame the sand, dock strip and entire three-deep rack.
+  const head = canvas.clientHeight < 500 ? 48 : 100, foot = 30;
+  const usable = Math.max(0.42, 1 - (head + foot) / canvas.clientHeight);
+  // The working perimeter is larger than the beige picture board: robots can
+  // turn on the surrounding wooden floor. Fit the body at each navigable edge,
+  // not just the artwork (e.g. the wide flag previously left only 11px outside it).
+  const tilt = unit(eye);
+  const driveHalfX = Math.max(6.5,stage.artWidth/2+2.06);
+  const driveTop = Math.max(6,stage.artDepth/2+2.2);
+  const workTop = Math.max(stage.side/2,driveTop+.85)*tilt[1]+.82*tilt[2];
+  const rackBottom = (stage.rackZ+5.25)*tilt[1]+.1;
+  const halfWidth = Math.max(8.35, driveHalfX+1.05, (workTop+rackBottom)*.5*aspect/usable);
+  const heightWorld = halfWidth/aspect;
+  const camera = projection(eye, halfWidth, heightWorld, 0.1, 100);
+  camera[13] += (rackBottom-workTop)*.5/heightWorld + (foot-head)/canvas.clientHeight;
+  viewProjection = camera;
+  const sceneTop=(1-workTop/heightWorld-camera[13])*canvas.clientHeight/2;
+  levelTag.style.top=Math.max(canvas.clientHeight<500?48:100,sceneTop-7)+"px";
+  groundScale = canvas.clientWidth / (2 * halfWidth);
+  hud.place(camera, groundScale, canvas);
+
+  if (snapshot) {
+    count = snapshot.length / 4;
+    gl.bindBuffer(gl.ARRAY_BUFFER, poses);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, snapshot);
+    snapshot = undefined;
+    vehicle.prepare(vehicles);
+
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
+    gl.viewport(0, 0, depthSize, depthSize);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(depthPass);
+    gl.bindVertexArray(grainGeometry);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, vertices.length / 6, count);
+    props.draw(lightProjection,propState,sandLayout,false,true);
+    vehicle.draw(lightProjection, true);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, shadowMap);
+  }
+
+  gl.viewport(0, 0, width, height);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (count === 0) return;
+  gl.useProgram(floor);
+  gl.uniformMatrix4fv(matrices.get(floor), false, camera);
+  const night=document.documentElement.dataset.theme==="dark";
+  gl.uniform1f(nightUniform,night?1:0);
+  gl.bindVertexArray(floorGeometry);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  props.draw(camera,propState,sandLayout,night);
+  gl.useProgram(grains);
+  gl.uniformMatrix4fv(matrices.get(grains), false, camera);
+  gl.bindVertexArray(grainGeometry);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, vertices.length / 6, count);
+  vehicle.draw(camera);
+  for (const pose of vehicles) drawAir(pose, camera);
+
+}
+
+function queueRender() {
+  if (!frame) frame = requestAnimationFrame(render);
+}
+
+const workerUrl = URL.createObjectURL(new Blob(
+  ['const sandVacuumRig = ', JSON.stringify(sandVacuumRig), ';\nconst sandLayout = ', JSON.stringify(sandLayout),
+    ';\n', sandStage.toString(), ';\n', createSandYard.toString(), ';\n', sandVacuumPlanner, sandVacuumEgress, sandVacuumNavigation,
+    document.querySelector('#sand-physics').textContent], { type: 'text/javascript' }
+));
+const worker = new Worker(workerUrl);
+const manualCursor = document.querySelector('#manual-cursor');
+let suctionPointer = null;
+const hud = createSandHUD(worker, sandLayout, () => {
+  if(suctionPointer!==null && canvas.hasPointerCapture(suctionPointer))canvas.releasePointerCapture(suctionPointer);
+  suctionPointer=null;manualCursor.hidden=true;
+},queueRender);
+function groundPoint(event) {
+  if (!viewProjection) return null;
+  const bounds = canvas.getBoundingClientRect();
+  const x = 2 * (event.clientX - bounds.left) / bounds.width - 1 - viewProjection[12];
+  const y = 1 - 2 * (event.clientY - bounds.top) / bounds.height - viewProjection[13];
+  const [a, b, c, d] = [viewProjection[0], viewProjection[8], viewProjection[1], viewProjection[9]];
+  const determinant = a * d - b * c;
+  return { x: (x * d - b * y) / determinant, z: (a * y - x * c) / determinant };
+}
+function steerCursor(event) {
+  const point = groundPoint(event);
+  if (!point) return;
+  worker.postMessage({ ...point, suction: true });
+  manualCursor.style.left = event.clientX + 'px';
+  manualCursor.style.top = event.clientY + 'px';
+  manualCursor.style.width = groundScale * 1.18 + 'px';
+  manualCursor.style.height = groundScale * 0.96 + 'px';
+  manualCursor.hidden = false;
+}
+canvas.addEventListener('pointerdown', event => {
+  if(hud.paused)return;
+  if (event.button === 1) {
+    event.preventDefault();
+    const point = groundPoint(event);
+    if (point) worker.postMessage({ ...point, paint: true });
+  }
+  if (event.button !== 0 || suctionPointer !== null) return;
+  event.preventDefault();
+  suctionPointer = event.pointerId;
+  canvas.setPointerCapture(event.pointerId);
+  steerCursor(event);
+});
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerId === suctionPointer) steerCursor(event);
+});
+function releaseSuction(event) {
+  if (event.pointerId !== suctionPointer) return;
+  suctionPointer = null;
+  manualCursor.hidden = true;
+  worker.postMessage({ suction: false });
+}
+canvas.addEventListener('pointerup', releaseSuction);
+canvas.addEventListener('pointercancel', releaseSuction);
+canvas.addEventListener('lostpointercapture', releaseSuction);
+canvas.addEventListener('auxclick', event => {
+  if (event.button === 1) event.preventDefault();
+});
+worker.onmessage = ({ data }) => {
+  if (data.grain) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, metadata);
+    if (hasMetadata) {
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.grain);
+    } else {
+      URL.revokeObjectURL(workerUrl);
+      gl.bufferData(gl.ARRAY_BUFFER, data.grain, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, poses);
+      gl.bufferData(gl.ARRAY_BUFFER, data.grain.length / 3 * 16, gl.DYNAMIC_DRAW);
+      hasMetadata = true;
+    }
+    return;
+  }
+  snapshot = data.state;
+  vehicles = data.vehicles;
+  simulationTime = data.tick / 90;
+  hud.update(data);
+  propState={dockZ:stage.dockZ,trays:data.trays};
+  resting = data.resting;
+  queueRender();
+};
+window.addEventListener('resize', queueRender);
+queueRender();
+}
+</script>

@@ -1,0 +1,3 @@
+// R6 source transforms, applied to the already frozen R1 kernel. Each source hunk must be unique.
+const fs=require('fs'),p=require('path');
+module.exports=function(input){let s=input;for(const f of ['build-p3-gate.cjs','build-p3-roll.cjs','build-retry-target.cjs','build-retry-local-route.cjs','build-p3-top-turn.cjs']){const script=fs.readFileSync(p.join(__dirname,'navigation_r6',f),'utf8');let result=null;new Function('require','process',script)(key=>{if(key!=='fs')throw Error('unsupported dep');return {readFileSync:()=>s,writeFileSync:(unused,t)=>result=t}},{argv:['node',f,'input','output']});if(!result||s===result)throw Error('no guarded R6 patch: '+f);s=result;}return s;};

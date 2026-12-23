@@ -1,0 +1,18 @@
+import os
+from pathlib import Path
+src=Path(Dir('#').abspath)
+vm=Path(os.environ['DUST_V8']).resolve()
+binding=Path(os.environ['DUST_GODOT_CPP']).resolve()
+env=SConscript(str(binding/'SConstruct'),exports={'api_version':'4.7'})
+env=env.Clone()
+arch=env['arch']
+machine={'x86_64':'x86_64','arm64':'arm64'}[arch]
+# The published Android V8 archives use uncompressed pointers.
+# Do NOT set V8_COMPRESS_POINTERS for these archives.
+env.Append(CPPPATH=[str(vm/'include')])
+env.Append(CXXFLAGS=['-fno-exceptions','-std=c++17'])
+env.Append(LINKFLAGS=['-Wl,-z,max-page-size=16384','-Wl,--exclude-libs,ALL','-Wl,--no-undefined'])
+env.Append(LIBS=[env.File(str(vm/('android.'+machine+'.release')/'libv8_monolith.a')),'log','dl'])
+# Keep separate objects outside the checkout for each architecture.
+obj=env.SharedObject('build/'+machine+'/kernel',source='kernel.cpp')
+Default(env.SharedLibrary('out/'+machine+'/dust_cpu',source=obj))

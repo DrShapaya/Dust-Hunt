@@ -1,0 +1,2 @@
+* -text
+godot/addons/godotjs-ext.daylily-zeleen/bin/android/*.so filter=lfs diff=lfs merge=lfs -text

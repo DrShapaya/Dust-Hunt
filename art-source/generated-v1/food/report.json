@@ -1,0 +1,245 @@
+{
+  "origin_sha256": "751d20ea005dc96b83fd291471e2f1eb8546bd5ad2024049c226032bd93427ca",
+  "items": [
+    {
+      "id": "strawberry",
+      "palette": {
+        "colors": [
+          "#e62a26",
+          "#b1bf26",
+          "#fab374",
+          "#627d15",
+          "#849d17",
+          "#c41c19"
+        ],
+        "counts": [
+          11081,
+          1696,
+          1599,
+          1661,
+          2193,
+          3763
+        ]
+      },
+      "source_bounds": [
+        78,
+        23,
+        397,
+        424
+      ],
+      "core_pixels": 86186,
+      "interior_promoted": 83869,
+      "alpha_zero_fraction": 0.37621962131787107
+    },
+    {
+      "id": "pear",
+      "palette": {
+        "colors": [
+          "#c9cb2b",
+          "#4e7f22",
+          "#ece796",
+          "#8b471e",
+          "#a1a817",
+          "#7ba432"
+        ],
+        "counts": [
+          10521,
+          2100,
+          803,
+          757,
+          4900,
+          615
+        ]
+      },
+      "source_bounds": [
+        515,
+        20,
+        831,
+        427
+      ],
+      "core_pixels": 79199,
+      "interior_promoted": 76523,
+      "alpha_zero_fraction": 0.4287504628442849
+    },
+    {
+      "id": "orange",
+      "palette": {
+        "colors": [
+          "#f77105",
+          "#fcd68e",
+          "#558426",
+          "#8d4d14",
+          "#7ca536",
+          "#fca708"
+        ],
+        "counts": [
+          17261,
+          3353,
+          1510,
+          395,
+          1535,
+          2731
+        ]
+      },
+      "source_bounds": [
+        927,
+        37,
+        1280,
+        427
+      ],
+      "core_pixels": 98855,
+      "interior_promoted": 96405,
+      "alpha_zero_fraction": 0.33402085252379615
+    },
+    {
+      "id": "watermelon",
+      "palette": {
+        "colors": [
+          "#f34546",
+          "#fadfa7",
+          "#6d9929",
+          "#7f281a",
+          "#f88a7f",
+          "#436f1e"
+        ],
+        "counts": [
+          15006,
+          3466,
+          2597,
+          1204,
+          546,
+          2775
+        ]
+      },
+      "source_bounds": [
+        1378,
+        64,
+        1736,
+        418
+      ],
+      "core_pixels": 79898,
+      "interior_promoted": 78028,
+      "alpha_zero_fraction": 0.4173074143662379
+    },
+    {
+      "id": "icecream",
+      "palette": {
+        "colors": [
+          "#fc9bae",
+          "#cc6c18",
+          "#f3a744",
+          "#fccdd4",
+          "#f77389",
+          "#df8526"
+        ],
+        "counts": [
+          8466,
+          1657,
+          2010,
+          789,
+          3179,
+          2264
+        ]
+      },
+      "source_bounds": [
+        74,
+        467,
+        377,
+        872
+      ],
+      "core_pixels": 72691,
+      "interior_promoted": 70725,
+      "alpha_zero_fraction": 0.4529594412467703
+    },
+    {
+      "id": "cupcake",
+      "palette": {
+        "colors": [
+          "#f7e0c5",
+          "#8c578c",
+          "#f19f30",
+          "#84c4d9",
+          "#f3647b",
+          "#a975a9"
+        ],
+        "counts": [
+          11561,
+          3150,
+          3371,
+          392,
+          612,
+          4466
+        ]
+      },
+      "source_bounds": [
+        488,
+        465,
+        820,
+        872
+      ],
+      "core_pixels": 94542,
+      "interior_promoted": 92383,
+      "alpha_zero_fraction": 0.35232738240808675
+    },
+    {
+      "id": "donut",
+      "palette": {
+        "colors": [
+          "#f8647a",
+          "#91a7d0",
+          "#cb6a20",
+          "#fcd51e",
+          "#fbc2c8",
+          "#ec9739"
+        ],
+        "counts": [
+          19420,
+          869,
+          3810,
+          804,
+          1329,
+          3906
+        ]
+      },
+      "source_bounds": [
+        913,
+        482,
+        1290,
+        857
+      ],
+      "core_pixels": 103886,
+      "interior_promoted": 101226,
+      "alpha_zero_fraction": 0.3174088752660042
+    },
+    {
+      "id": "cake",
+      "palette": {
+        "colors": [
+          "#fbd691",
+          "#c51d3d",
+          "#6b9222",
+          "#f1697b",
+          "#f9e6cd",
+          "#cd6936"
+        ],
+        "counts": [
+          9481,
+          5997,
+          1489,
+          4858,
+          2752,
+          2101
+        ]
+      },
+      "source_bounds": [
+        1375,
+        465,
+        1726,
+        865
+      ],
+      "core_pixels": 103781,
+      "interior_promoted": 101309,
+      "alpha_zero_fraction": 0.3144780968350451
+    }
+  ]
+}

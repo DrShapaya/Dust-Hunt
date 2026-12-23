@@ -1,0 +1,5 @@
+import {launch,sleep} from '../../vacuum-model/tooling/cdp.mjs';import path from 'node:path';import os from 'node:os';
+const dir=path.join(os.tmpdir(),'DustHuntModelQA'),{session:s,close}=await launch({width:390,height:844});try{await s.setViewport(390,844,1);
+await s.send('Page.addScriptToEvaluateOnNewDocument',{source:"window.Worker=class extends Worker{constructor(...a){super(...a);this.addEventListener('message',e=>{if(e.data.tick!==undefined) window.qt=e.data.tick;if(e.data.state)window.qc=e.data.state.length/4;});}};"});
+const u=new URL('../../sand-flag.html?stencil=flag',import.meta.url);await s.navigate(u.href);await s.waitFor('window.qc===32400',{timeout:90000});await sleep(3000);await s.screenshot(path.join(dir,'reference_game_day.png'));console.log(await s.eval("return [window.qt,window.qc]"));
+}finally{await close();}

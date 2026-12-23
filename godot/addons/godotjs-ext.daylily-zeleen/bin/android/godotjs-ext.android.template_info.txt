@@ -1,0 +1,1 @@
+Godot Android requires the lib prefix. Real binaries listed in ../../godotjs-ext.gdextension. Upstream platform discovery checks for this unprefixed glob before exporting the runtime API metadata.
