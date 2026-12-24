@@ -1,0 +1,362 @@
+[
+  {
+    "bounds": "[P: (56, 21), S: (656, 725)]",
+    "grains": 28007,
+    "id": "fox",
+    "palette_size": 5,
+    "settle_steps": 852,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 852.0
+  },
+  {
+    "bounds": "[P: (61, 21), S: (646, 725)]",
+    "grains": 24615,
+    "id": "wolf",
+    "palette_size": 5,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  },
+  {
+    "bounds": "[P: (91, 21), S: (586, 725)]",
+    "grains": 30671,
+    "id": "squirrel",
+    "palette_size": 5,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (122, 21), S: (524, 725)]",
+    "grains": 23534,
+    "id": "deer",
+    "palette_size": 5,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (55, 21), S: (658, 725)]",
+    "grains": 23824,
+    "id": "raccoon",
+    "palette_size": 5,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  },
+  {
+    "bounds": "[P: (22, 55), S: (724, 657)]",
+    "grains": 22155,
+    "id": "hedgehog",
+    "palette_size": 5,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (134, 21), S: (500, 725)]",
+    "grains": 22765,
+    "id": "bear",
+    "palette_size": 5,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (179, 21), S: (410, 725)]",
+    "grains": 15462,
+    "id": "hare",
+    "palette_size": 5,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (133, 21), S: (502, 725)]",
+    "grains": 21993,
+    "id": "strawberry",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (136, 21), S: (496, 725)]",
+    "grains": 19696,
+    "id": "pear",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (96, 21), S: (576, 725)]",
+    "grains": 26785,
+    "id": "orange",
+    "palette_size": 6,
+    "settle_steps": 564,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 564.0
+  },
+  {
+    "bounds": "[P: (61, 21), S: (646, 725)]",
+    "grains": 25594,
+    "id": "watermelon",
+    "palette_size": 6,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  },
+  {
+    "bounds": "[P: (145, 21), S: (478, 725)]",
+    "grains": 18365,
+    "id": "icecream",
+    "palette_size": 6,
+    "settle_steps": 504,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 504.0
+  },
+  {
+    "bounds": "[P: (125, 21), S: (518, 725)]",
+    "grains": 23552,
+    "id": "cupcake",
+    "palette_size": 6,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (64, 21), S: (640, 725)]",
+    "grains": 30138,
+    "id": "donut",
+    "palette_size": 6,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (103, 21), S: (562, 725)]",
+    "grains": 26678,
+    "id": "cake",
+    "palette_size": 6,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (22, 102), S: (724, 564)]",
+    "grains": 19837,
+    "id": "car",
+    "palette_size": 6,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  },
+  {
+    "bounds": "[P: (57, 22), S: (654, 724)]",
+    "grains": 26182,
+    "id": "train",
+    "palette_size": 6,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (23, 137), S: (722, 494)]",
+    "grains": 13817,
+    "id": "plane",
+    "palette_size": 6,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (57, 22), S: (654, 724)]",
+    "grains": 22572,
+    "id": "ship",
+    "palette_size": 6,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  },
+  {
+    "bounds": "[P: (145, 21), S: (478, 725)]",
+    "grains": 19187,
+    "id": "balloon",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (22, 37), S: (724, 693)]",
+    "grains": 25308,
+    "id": "tractor",
+    "palette_size": 6,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (23, 97), S: (722, 574)]",
+    "grains": 23649,
+    "id": "bus",
+    "palette_size": 6,
+    "settle_steps": 624,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 624.0
+  },
+  {
+    "bounds": "[P: (65, 21), S: (638, 725)]",
+    "grains": 13323,
+    "id": "scooter",
+    "palette_size": 6,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (115, 21), S: (538, 725)]",
+    "grains": 20636,
+    "id": "rocket",
+    "palette_size": 6,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (22, 98), S: (724, 572)]",
+    "grains": 17735,
+    "id": "saturn",
+    "palette_size": 6,
+    "settle_steps": 552,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 552.0
+  },
+  {
+    "bounds": "[P: (23, 68), S: (722, 632)]",
+    "grains": 15718,
+    "id": "satellite",
+    "palette_size": 6,
+    "settle_steps": 636,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 636.0
+  },
+  {
+    "bounds": "[P: (23, 38), S: (722, 692)]",
+    "grains": 21665,
+    "id": "rover",
+    "palette_size": 7,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (155, 21), S: (458, 725)]",
+    "grains": 19094,
+    "id": "astronaut",
+    "palette_size": 6,
+    "settle_steps": 528,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 528.0
+  },
+  {
+    "bounds": "[P: (134, 21), S: (500, 725)]",
+    "grains": 15826,
+    "id": "telescope",
+    "palette_size": 7,
+    "settle_steps": 564,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 564.0
+  },
+  {
+    "bounds": "[P: (23, 33), S: (722, 701)]",
+    "grains": 22345,
+    "id": "moonbase",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (22, 82), S: (724, 604)]",
+    "grains": 18948,
+    "id": "ufo",
+    "palette_size": 7,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (100, 21), S: (568, 725)]",
+    "grains": 21792,
+    "id": "plant",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (22, 39), S: (724, 689)]",
+    "grains": 19994,
+    "id": "kettle",
+    "palette_size": 7,
+    "settle_steps": 588,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 588.0
+  },
+  {
+    "bounds": "[P: (125, 21), S: (518, 725)]",
+    "grains": 17466,
+    "id": "lamp",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (22, 41), S: (724, 685)]",
+    "grains": 26310,
+    "id": "books",
+    "palette_size": 6,
+    "settle_steps": 576,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 576.0
+  },
+  {
+    "bounds": "[P: (71, 21), S: (626, 725)]",
+    "grains": 29808,
+    "id": "armchair",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (128, 21), S: (512, 725)]",
+    "grains": 24159,
+    "id": "clock",
+    "palette_size": 7,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (70, 21), S: (628, 725)]",
+    "grains": 32823,
+    "id": "fireplace",
+    "palette_size": 6,
+    "settle_steps": 960,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 960.0
+  },
+  {
+    "bounds": "[P: (23, 76), S: (722, 615)]",
+    "grains": 22251,
+    "id": "mug",
+    "palette_size": 7,
+    "settle_steps": 600,
+    "shader": "res://gameplay/Grain.gdshader",
+    "tick": 600.0
+  }
+]

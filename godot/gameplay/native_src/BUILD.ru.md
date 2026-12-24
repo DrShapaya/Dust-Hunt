@@ -17,3 +17,7 @@ scons -j6 platform=android target=template_release arch=arm64 ndk_version=28.2.1
 ```
 
 libdust_cpu.so для каждой архитектуры общая для debug/release приложения; символ инициализации соответствует манифесту платформенных библиотек. Windows использует GodotJS-Ext c отдельным официальным Windows-движком. На Windows после checkout API генерируется gameplay/bootstrap-godotjs.ps1. Прототип sand-flag.html и vacuum-model при запуске Godot не требуются.
+
+
+## 0.2.0 B2
+Before native build copy kernel.cpp and scatter_bridge.h, scatter_exact.h, scatter_constraints.h adjacent to SConstruct. Generate SandKernel.js with pack-physics.cjs.txt (R7 + apply_scatter_b2.cjs + scatter_b2_patch.json) and prepare_source.py; run the same SCons Android release commands above for both ABIs. Expected JS SHA256 502F917C3C25957CABEC1508551527E16D8BA0A0C3FD5E33D0A24E0690DEDD96. Native scatter callbacks are optional; Windows JS fallback remains intact. No worker. Compare literal embedded JS and four PT_LOAD 16 KiB segments.

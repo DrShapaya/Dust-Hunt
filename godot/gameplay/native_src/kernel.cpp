@@ -12,6 +12,7 @@
 #include <cstring>
 #include <algorithm>
 #include <cstdint>
+#include "scatter_bridge.h"
 using namespace godot;
 namespace {
 const char kProgram[] =
@@ -55,6 +56,8 @@ class DustNativeKernel : public RefCounted {
    params.array_buffer_allocator=allocator.get();vm=v8::Isolate::New(params);
    v8::Isolate::Scope iso(vm);v8::HandleScope hs(vm);auto c=v8::Context::New(vm);v8::Context::Scope cs(c);v8::TryCatch tc(vm);
    context.Reset(vm,c);
+   auto inject=[&](const char* n, v8::FunctionCallback f){auto fn=v8::Function::New(c,f).ToLocalChecked();c->Global()->Set(c,str(vm,n),fn).Check();};
+   inject("__dustScatterPass",sc_v8_pass);inject("__dustScatterConstraint",sc_v8_constraint);inject("__dustScatterIntegrate",sc_v8_integrate);
    auto source=v8::String::NewFromUtf8(vm,kProgram,v8::NewStringType::kNormal,sizeof(kProgram)-1).ToLocalChecked();
    v8::Local<v8::Script> script;v8::Local<v8::Value> ctor;
    if(!v8::Script::Compile(c,source).ToLocal(&script)||!script->Run(c).ToLocal(&ctor)||!ctor->IsFunction()){fail(tc,"init");return;}

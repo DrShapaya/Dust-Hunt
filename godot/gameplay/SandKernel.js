@@ -1402,6 +1402,9 @@ function step() {
   const span = stencil?.width ?? columns;
   const emittedColumns = Math.min(span, Math.ceil(tick * span / 345));
   emit(stencil ? emissionEnds[emittedColumns] : emittedColumns * rows * bandCount);
+  if(typeof globalThis.__dustScatterIntegrate==="function") {
+    globalThis.__dustScatterIntegrate(position,grain,previous,active,activeCount,9.81*timeStep**2);
+  } else {
   for (let i = 0; i < activeCount; i++) {
     const id = active[i];
     const p = id * 4;
@@ -1420,8 +1423,12 @@ function step() {
     previous[g + 1] = y;
     previous[g + 2] = z;
   }
+  }
 
   for (let pass = 0; pass < 2; pass++) {
+    if(typeof globalThis.__dustScatterPass==="function") {
+      globalThis.__dustScatterPass(position,grain,active,next,movingHeads,restingHeads,activeCount,cellCountX,stage.scale,inverseCellWidth);
+    } else {
     movingHeads.fill(-1);
     for (let i = 0; i < activeCount; i++) {
       const id = active[i];
@@ -1441,12 +1448,17 @@ function step() {
         }
       }
     }
+    }
     // A later pair in the same pass can push an already visited grain down.
+    if(typeof globalThis.__dustScatterConstraint==="function") {
+      globalThis.__dustScatterConstraint(position,grain,previous,active,stencilOrigins,samples,safeInterior,activeCount,stencil?.width??0,stencil?.height??0,stencil?stencilWidth:width,stencilDepth,bandWidth,9.3/13,Math.hypot(1,9.3/13),crystalFootprint);
+    } else {
     for (let i = 0; i < activeCount; i++) {
       const id = active[i];
       const height = id * 4 + 1;
       position[height] = Math.max(grain[id * 3], position[height]);
       if (stencil) restrictToStencil(id);else clampFlag(id);
+    }
     }
   }
 

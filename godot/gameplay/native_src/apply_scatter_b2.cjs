@@ -1,0 +1,3 @@
+// Optional native cold-scatter callbacks; exact JavaScript fallback remains intact.
+const fs=require('fs'),p=require('path');
+module.exports=function(input){const {old,new:out}=JSON.parse(fs.readFileSync(p.join(__dirname,'scatter_b2_patch.json'),'utf8'));const i=input.indexOf(old);if(i<0||input.indexOf(old,i+old.length)>=0)throw Error('B2 scatter context changed or ambiguous; do not silently apply');return input.slice(0,i)+out+input.slice(i+old.length);};

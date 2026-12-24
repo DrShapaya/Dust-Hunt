@@ -11,12 +11,15 @@ var chrome: Control
 var orbit := 0.0
 var dragging := false
 var folio := 0
+var level_group := 0
+var album_group := 0
 var active_dialog := ""
 var layout_queued := false
 
 func _ready() -> void:
-	selected = str(Store.read("lastLevel","fox"))
-	if not Store.IDS.has(selected): selected="fox"
+	selected=Store.next_level()
+	level_group=Store.group_index(selected)
+	album_group=level_group
 	avatar_id=str(Store.read("avatar","fox"))
 	if not Store.AVATARS.has(avatar_id): avatar_id="fox"
 	palette()
@@ -137,7 +140,7 @@ func draw_home() -> void:
 		place(nam,w*.028,bh-w*.094,bw*.45,w*.061)
 		var note:=label(b,("Уровень "+str(Store.IDS.find(selected)+1)) if sand else "В разработке",maxi(9,roundi(w*(.0255 if sand else .0222))),muted,false,HORIZONTAL_ALIGNMENT_RIGHT)
 		place(note,bw*.43,bh-w*.091,bw*.51,w*.061)
-	var play:=btn(chrome,"",func():start_level.emit(selected),24,Color("#28796c"),roundi(w*.0475),Color.WHITE)
+	var play:=btn(chrome,"",func():launch_level(Store.next_level()),24,Color("#28796c"),roundi(w*.0475),Color.WHITE)
 	play.name="Play"
 	var ps:=box(Color("#28796c"),roundi(w*.0475),Color("#327769"),1)
 	ps.shadow_color=Color("#18594d")
@@ -152,13 +155,14 @@ func draw_home() -> void:
 	var navrule:=panel(nav,muted.darkened(.1) if theme_dark else Color("#ded0ba"))
 	place(navrule,0,0,w,1)
 	for i in 3:
-		var nb:=btn(nav,"",open_gallery if i==0 else Callable(),12)
+		var nb:=btn(nav,"",open_gallery if i==0 else (open_workshop if i==2 else Callable()),12)
 		nb.name=["Album","HomeTab","Workshop"][i]
 		rect(nb,i/3.0,0,(i+1)/3.0,1)
 		var col:=teal if i==1 else muted
 		var icon:=picture(nb,"icon_"+str(["album","home","wrench"][i])+".svg",col)
 		rect(icon,.40,.16,.60,.65)
-		rect(label(nb,["Альбом","Главная","Мастерская"][i],roundi(w*.0315),col),0,.55,1,.95)
+		rect(label(nb,["Альбом","Главная","Мастерская"][i],roundi(w*.0315),col),0,.55,1,.82 if i==2 else .95)
+		if i==2:rect(label(nb,"Скоро",roundi(w*.024),muted),0,.81,1,.99)
 
 func tile(p:Node,id:String,avatar:bool,chosen:bool,cb:Callable) -> Button:
 	var n:=btn(p,"",cb,15,soft,13)
@@ -182,55 +186,119 @@ func open_profile() -> void:
 	for id:String in Store.AVATARS:
 		tile(grid,id,true,id==avatar_id,func():avatar_id=id;Store.save("avatar",id);draw_home();dismiss())
 
+func launch_level(id:String) -> void:
+	if not Store.is_level_available(id):return
+	Store.save("lastLevel",id)
+	dismiss()
+	start_level.emit(id)
+
 func open_levels() -> void:
-	active_dialog="levels"
-	modal("Режим «Песок»","Выбор уровня")
-	for group_idx in Store.STARTS.size():
-		label(body,Store.GROUPS[group_idx],15,teal,true,HORIZONTAL_ALIGNMENT_LEFT)
-		var grid:=GridContainer.new()
-		grid.columns=3
-		body.add_child(grid)
-		var stop:int=Store.STARTS[group_idx+1] if group_idx+1<Store.STARTS.size() else Store.IDS.size()
-		for i in range(Store.STARTS[group_idx],stop):
-			var id:String=Store.IDS[i]
-			tile(grid,id,false,selected==id,func():selected=id;Store.save("lastLevel",id);apply_room();draw_home();dismiss())
+	level_group=Store.group_index(Store.next_level())
+	show_catalog(false)
+
+func open_gallery() -> void:
+	album_group=Store.group_index(Store.next_level())
+	show_catalog(true)
+
+func show_catalog(album:bool) -> void:
+	active_dialog="gallery" if album else "levels"
+	modal("Коллекция мастерской" if album else "Режим «Песок»","Альбом" if album else "Выбор уровня")
+	var group:=album_group if album else level_group
+	var done:=Store.active_completed()
+	var next:=Store.next_level()
+	var tabs:=GridContainer.new()
+	tabs.columns=2
+	body.add_child(tabs)
+	for i in Store.GROUPS.size():
+		var tab_index:=i
+		var first:int=Store.STARTS[i]
+		var count:=0
+		for j in range(first,mini(first+8,Store.IDS.size())):
+			if done.has(Store.IDS[j]):count+=1
+		var b:=btn(tabs,"%s  %d/8"%[Store.GROUPS[i],count],func():
+			if album:album_group=tab_index
+			else:level_group=tab_index
+			show_catalog(album)
+		,12,teal if group==i else soft,12,Color.WHITE if group==i else ink)
+		b.name="Category_%d"%i
+		b.custom_minimum_size=Vector2(0,39)
+		b.size_flags_horizontal=SIZE_EXPAND_FILL
+	label(body,"Собранные картины" if album else "Проходи уровни по порядку",14,muted,false,HORIZONTAL_ALIGNMENT_LEFT)
+	var grid:=GridContainer.new()
+	grid.columns=2
+	grid.add_theme_constant_override("h_separation",8)
+	grid.add_theme_constant_override("v_separation",8)
+	body.add_child(grid)
+	for n in range(Store.STARTS[group],mini(Store.STARTS[group]+8,Store.IDS.size())):
+		var id:String=Store.IDS[n]
+		catalog_card(grid,id,album,done.has(id),id==next)
+
+func catalog_card(parent:Node,id:String,album:bool,done:bool,next:bool) -> void:
+	var enabled:=done or (next and not album)
+	var action:=Callable()
+	if enabled:
+		action=func():
+			if album:open_album_picture(id)
+			else:launch_level(id)
+	var b:=btn(parent,"",action,14,soft,15)
+	b.name=id
+	b.custom_minimum_size=Vector2(0,112)
+	b.size_flags_horizontal=SIZE_EXPAND_FILL
+	b.accessibility_name=("Уровень %d"%[Store.IDS.find(id)+1])+(" — пройден" if done else (" — доступен" if enabled else " — закрыт"))
+	if next and not done and not album:
+		b.add_theme_stylebox_override("normal",box(soft,15,teal,2))
+	if done:
+		var art:=Store.album_art(id)
+		if ResourceLoader.exists(art):rect(picture(b,art),.10,.06,.90,.70)
+		var check:=panel(b,teal,14,Color.WHITE,1)
+		rect(check,.79,.05,.97,.30)
+		rect(picture(check,"icon_check.svg"),.16,.16,.84,.84)
+	else:
+		var badge:=panel(b,paper,30,teal if enabled else muted,1)
+		rect(badge,.30,.08,.70,.64)
+		rect(label(badge,"?",36,teal if enabled else muted,true),0,0,1,1)
+		if not enabled:rect(picture(b,"icon_lock.svg",muted),.79,.075,.94,.28)
+	var caption:=label(b,"%d. %s"%[Store.IDS.find(id)+1,Store.title(id)] if done else "Уровень %d"%[Store.IDS.find(id)+1],12,ink,true)
+	caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	rect(caption,.04,.67,.96,.85 if not done else .97)
+	if not done:
+		rect(label(b,"Играть" if enabled else "Закрыт",11,teal if enabled else muted),0,.84,1,.99)
+
+func open_album_picture(id:String) -> void:
+	if not Store.is_completed(id):return
+	active_dialog="gallery"
+	modal("Собранная картина",Store.title(id))
+	var path:=Store.album_art(id)
+	if ResourceLoader.exists(path):
+		var art:=picture(body,path)
+		art.custom_minimum_size.y=minf(size.y*.46,340)
+	label(body,"Уровень %d • Пройден"%[Store.IDS.find(id)+1],14,teal,true)
+	row_button(body,"К альбому",func():show_catalog(true))
 
 func open_progress() -> void:
 	active_dialog="progress"
 	modal("Песочная коллекция","Мой прогресс")
-	var done:Array=Store.active_completed()
+	var done:=Store.active_completed()
 	label(body,"Завершено: %d из %d"%[done.size(),Store.IDS.size()],17,ink,false,HORIZONTAL_ALIGNMENT_LEFT)
-	var meter:=ProgressBar.new()
-	meter.max_value=Store.IDS.size()
-	meter.value=done.size()
-	meter.show_percentage=false
-	meter.custom_minimum_size.y=12
-	meter.add_theme_stylebox_override("fill",box(teal,5))
-	meter.add_theme_stylebox_override("background",box(soft,5))
-	body.add_child(meter)
-	for i in Store.IDS.size():
-		var row:=HBoxContainer.new()
-		body.add_child(row)
-		var a:=label(row,"%d. %s"%[i+1,Store.TITLES[i]],15,ink,false,HORIZONTAL_ALIGNMENT_LEFT)
-		a.size_flags_horizontal=SIZE_EXPAND_FILL
-		label(row,"Пройден" if done.has(Store.IDS[i]) else "Не пройден",13,teal if done.has(Store.IDS[i]) else muted)
+	for i in Store.GROUPS.size():
+		var count:=0
+		for j in range(Store.STARTS[i],mini(Store.STARTS[i]+8,Store.IDS.size())):
+			if done.has(Store.IDS[j]):count+=1
+		label(body,"%s · %d / 8"%[Store.GROUPS[i],count],15,ink,true,HORIZONTAL_ALIGNMENT_LEFT)
+		var meter:=ProgressBar.new()
+		meter.max_value=8
+		meter.value=count
+		meter.show_percentage=false
+		meter.custom_minimum_size.y=12
+		meter.add_theme_stylebox_override("fill",box(teal,5))
+		meter.add_theme_stylebox_override("background",box(soft,5))
+		body.add_child(meter)
 
-func open_gallery() -> void:
-	folio=Store.IDS.find(selected)
-	show_gallery()
-
-func show_gallery() -> void:
-	active_dialog="gallery"
-	modal("Коллекция мастерской","Альбом")
-	var art:=picture(body,Store.art(Store.IDS[folio]))
-	art.custom_minimum_size.y=minf(size.y*.36,300)
-	label(body,Store.TITLES[folio]+" из песка",19,ink,true)
-	var line:=HBoxContainer.new()
-	body.add_child(line)
-	btn(line,"‹",func():folio=posmod(folio-1,Store.IDS.size());show_gallery(),27,soft,22).custom_minimum_size=Vector2(44,44)
-	var pages:=label(line,"%d / %d"%[folio+1,Store.IDS.size()],15,muted)
-	pages.size_flags_horizontal=SIZE_EXPAND_FILL
-	btn(line,"›",func():folio=posmod(folio+1,Store.IDS.size());show_gallery(),27,soft,22).custom_minimum_size=Vector2(44,44)
+func open_workshop() -> void:
+	active_dialog="workshop"
+	modal("Мастерская","Скоро")
+	label(body,"Этот раздел появится в одном из следующих обновлений.",14,muted)
+	row_button(body,"Понятно",dismiss,true)
 
 func open_settings() -> void:
 	active_dialog="settings"

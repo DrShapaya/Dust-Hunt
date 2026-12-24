@@ -116,28 +116,7 @@ func draw_hud() -> void:
 	var tint:=paper if speed==3 else ink
 	rect(picture(speed_btn,"icon_speed.svg",tint),.13,.30,.47,.70)
 	rect(label(speed_btn,"×3",14,tint),.48,0,.91,1)
-	var sc:=ScrollContainer.new()
-	sc.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_AUTO
-	sc.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	sc.add_theme_stylebox_override("panel",box(paper,10))
-	chrome.add_child(sc)
-	place(sc,12,y+53,size.x-24,33)
-	tag_min_y=sc.position.y+sc.size.y+4.
-	var row:=HBoxContainer.new()
-	row.add_theme_constant_override("separation",1)
-	sc.add_child(row)
-	for id:String in Store.IDS:
-		var group_index:=Store.STARTS.find(Store.IDS.find(id))
-		if group_index>=0:
-			label(row,Store.GROUPS[group_index],12,muted,true)
-		var sel:=id==level_id
-		var b:=btn(row,Store.title(id),func():
-			if id!=level_id:
-				Store.save("lastLevel",id)
-				level_requested.emit(id)
-		,12,ink if sel else Color.TRANSPARENT,8,paper if sel else ink)
-		b.custom_minimum_size=Vector2(maxf(44,b.get_minimum_size().x+12),30)
-		if sel: sc.ensure_control_visible.call_deferred(b)
+	tag_min_y=y+55.
 	level_tag=panel(chrome,paper,15)
 	rect(label(level_tag,str(Store.IDS.find(level_id)+1)+" уровень",13,ink),0,0,1,1)
 	move_tag()

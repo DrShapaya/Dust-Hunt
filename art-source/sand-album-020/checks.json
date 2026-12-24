@@ -1,0 +1,642 @@
+[
+  {
+    "id": "fox",
+    "bytes": 451344,
+    "sha256": "db81f18f8add7d4f4965b7602e3a8cb85d8e244d8801df72d63ac1c9973d597c",
+    "internal_sand_rms": 13.81,
+    "palette_size": 5,
+    "grains": 28007,
+    "bounds": [
+      57,
+      22,
+      711,
+      746
+    ],
+    "silhouette_IoU": 0.9955,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "wolf",
+    "bytes": 340596,
+    "sha256": "8a36c84c9e71d4660fe7dbad1d5e68de6d4e545e9e32e670e5554a286fee455c",
+    "internal_sand_rms": 14.61,
+    "palette_size": 5,
+    "grains": 24615,
+    "bounds": [
+      61,
+      22,
+      707,
+      745
+    ],
+    "silhouette_IoU": 0.9972,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "squirrel",
+    "bytes": 476722,
+    "sha256": "1dd988e8eb09dd61c56588028495b945ebf9e053c87410d32fbe65fe4e1e5f96",
+    "internal_sand_rms": 12.54,
+    "palette_size": 5,
+    "grains": 30671,
+    "bounds": [
+      91,
+      22,
+      677,
+      746
+    ],
+    "silhouette_IoU": 0.9973,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "deer",
+    "bytes": 289938,
+    "sha256": "bf43a41872edd9d39aa372192dca7d4af668b49b5c77526de19ea506a677c2b0",
+    "internal_sand_rms": 13.06,
+    "palette_size": 5,
+    "grains": 23534,
+    "bounds": [
+      123,
+      22,
+      645,
+      745
+    ],
+    "silhouette_IoU": 0.9944,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "raccoon",
+    "bytes": 395962,
+    "sha256": "6563f44ab4388848b8b214b73cd68b51dde80beeccb1d8391ff2be4fd80832a0",
+    "internal_sand_rms": 14.51,
+    "palette_size": 5,
+    "grains": 23824,
+    "bounds": [
+      56,
+      21,
+      712,
+      745
+    ],
+    "silhouette_IoU": 0.9956,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "hedgehog",
+    "bytes": 492150,
+    "sha256": "3a6c2d334386d860be465cc17af261718eab07d149e263a078da7d8e42f027b7",
+    "internal_sand_rms": 12.97,
+    "palette_size": 5,
+    "grains": 22155,
+    "bounds": [
+      22,
+      56,
+      746,
+      711
+    ],
+    "silhouette_IoU": 0.9966,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "bear",
+    "bytes": 375150,
+    "sha256": "df841e235adb9acd91a9c4d0236a740589e7265c2864d3733caa1d2360a3cb3e",
+    "internal_sand_rms": 11.07,
+    "palette_size": 5,
+    "grains": 22765,
+    "bounds": [
+      134,
+      22,
+      634,
+      745
+    ],
+    "silhouette_IoU": 0.996,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "hare",
+    "bytes": 238208,
+    "sha256": "dc0203b78bb91b5a075aad2194ccaeafdf9359c5edbf597527d37b3d9c9aedea",
+    "internal_sand_rms": 13.84,
+    "palette_size": 5,
+    "grains": 15462,
+    "bounds": [
+      180,
+      22,
+      588,
+      745
+    ],
+    "silhouette_IoU": 0.9967,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "strawberry",
+    "bytes": 413876,
+    "sha256": "a4902ebe14fd7ca0254df9961520fc6f7363ef7e1ecd3b95bc4cac50107da186",
+    "internal_sand_rms": 10.38,
+    "palette_size": 6,
+    "grains": 21993,
+    "bounds": [
+      133,
+      22,
+      635,
+      746
+    ],
+    "silhouette_IoU": 0.9981,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "pear",
+    "bytes": 344678,
+    "sha256": "6e59bd74e374c304c7e395633bbbde1a2f49ab41837b0d6a98488aaabff20ef5",
+    "internal_sand_rms": 14.1,
+    "palette_size": 6,
+    "grains": 19696,
+    "bounds": [
+      136,
+      22,
+      632,
+      746
+    ],
+    "silhouette_IoU": 0.9981,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "orange",
+    "bytes": 514666,
+    "sha256": "76b804ea9edbcdfe1fd8ce63fd573ad77b32356fd2c9456fb7619d33465829a7",
+    "internal_sand_rms": 12.58,
+    "palette_size": 6,
+    "grains": 26785,
+    "bounds": [
+      97,
+      22,
+      671,
+      746
+    ],
+    "silhouette_IoU": 0.9986,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "watermelon",
+    "bytes": 465420,
+    "sha256": "93ae271b3bafb5b0906244b08d5542fd59c0dcba16295e68d4f1cb5c93633874",
+    "internal_sand_rms": 11.46,
+    "palette_size": 6,
+    "grains": 25594,
+    "bounds": [
+      61,
+      22,
+      707,
+      745
+    ],
+    "silhouette_IoU": 0.9992,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "icecream",
+    "bytes": 321892,
+    "sha256": "a426b6d73ab4b51adf77e694dc50a879ae0f84258046e34cd530ba6a236a98da",
+    "internal_sand_rms": 13.16,
+    "palette_size": 6,
+    "grains": 18365,
+    "bounds": [
+      145,
+      22,
+      623,
+      746
+    ],
+    "silhouette_IoU": 0.9968,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "cupcake",
+    "bytes": 391082,
+    "sha256": "b7be6ef1f0fe3f107c2cc1979b1ff5831dd8eb9a34dcd766ac0af85f1477e0f7",
+    "internal_sand_rms": 15.03,
+    "palette_size": 6,
+    "grains": 23552,
+    "bounds": [
+      125,
+      22,
+      643,
+      745
+    ],
+    "silhouette_IoU": 0.9988,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "donut",
+    "bytes": 547116,
+    "sha256": "23ceff0f50aac3a8d077c862c4cdfcaf9529b96c95f85f9d0fa422da5a101c81",
+    "internal_sand_rms": 12.03,
+    "palette_size": 6,
+    "grains": 30138,
+    "bounds": [
+      64,
+      22,
+      704,
+      746
+    ],
+    "silhouette_IoU": 0.9983,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "cake",
+    "bytes": 481686,
+    "sha256": "8926fa34cb5116aa52985de3d28f5ccaea9153abebb80f651f5f584c9dd9d628",
+    "internal_sand_rms": 14.29,
+    "palette_size": 6,
+    "grains": 26678,
+    "bounds": [
+      103,
+      22,
+      665,
+      746
+    ],
+    "silhouette_IoU": 0.9972,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "car",
+    "bytes": 422310,
+    "sha256": "79053e5032b3b1b8b1c5b60957e9402017fd6b8a42cea3c2e0908f334e1838d7",
+    "internal_sand_rms": 13.17,
+    "palette_size": 6,
+    "grains": 19837,
+    "bounds": [
+      23,
+      102,
+      745,
+      665
+    ],
+    "silhouette_IoU": 0.999,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "train",
+    "bytes": 454594,
+    "sha256": "e607b09a96e6f55f903ee06a4da3c334b4421babdc6a2f5e6ae95be09de4bd79",
+    "internal_sand_rms": 12.33,
+    "palette_size": 6,
+    "grains": 26182,
+    "bounds": [
+      58,
+      22,
+      710,
+      745
+    ],
+    "silhouette_IoU": 0.9979,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "plane",
+    "bytes": 292760,
+    "sha256": "8d1fc33fded4f62ca5c7ec66dc13776921cfcf070de7642ec3a1cd1654ea3c01",
+    "internal_sand_rms": 14.76,
+    "palette_size": 6,
+    "grains": 13817,
+    "bounds": [
+      23,
+      137,
+      745,
+      630
+    ],
+    "silhouette_IoU": 0.9969,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "ship",
+    "bytes": 400488,
+    "sha256": "663b34ca381696c32ba86f217dae8fc9d59e8dde5f636f59c8427e14b2640e55",
+    "internal_sand_rms": 13.41,
+    "palette_size": 6,
+    "grains": 22572,
+    "bounds": [
+      58,
+      22,
+      710,
+      745
+    ],
+    "silhouette_IoU": 0.9956,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "balloon",
+    "bytes": 346236,
+    "sha256": "88d5fa897f45815d4b143f1a5bf8a12e51fc0fc16109901f276b46e6cd70b4ad",
+    "internal_sand_rms": 12.72,
+    "palette_size": 6,
+    "grains": 19187,
+    "bounds": [
+      145,
+      22,
+      623,
+      746
+    ],
+    "silhouette_IoU": 0.9959,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "tractor",
+    "bytes": 487816,
+    "sha256": "9ceca4f8662e5d4cc5a4024667854826135d13da550be731900e5fc2d05356a9",
+    "internal_sand_rms": 11.43,
+    "palette_size": 6,
+    "grains": 25308,
+    "bounds": [
+      23,
+      38,
+      745,
+      729
+    ],
+    "silhouette_IoU": 0.9991,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "bus",
+    "bytes": 506078,
+    "sha256": "ce1e22a9e72ab2f19bce5c6cc77f398d992f2c98e56003fcce98d5b8630abfd8",
+    "internal_sand_rms": 13.39,
+    "palette_size": 6,
+    "grains": 23649,
+    "bounds": [
+      23,
+      97,
+      745,
+      670
+    ],
+    "silhouette_IoU": 0.9987,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "scooter",
+    "bytes": 227426,
+    "sha256": "381ac4adf210720c2c6c5c9d8faef2a2fac6df746f68722dd328919dccb71dcc",
+    "internal_sand_rms": 12.12,
+    "palette_size": 6,
+    "grains": 13323,
+    "bounds": [
+      66,
+      22,
+      702,
+      746
+    ],
+    "silhouette_IoU": 0.9938,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "rocket",
+    "bytes": 362242,
+    "sha256": "c67da5ea355b4cde96391876e23f85b0de3e343f155c8716dfff06844edf4f1c",
+    "internal_sand_rms": 13.31,
+    "palette_size": 6,
+    "grains": 20636,
+    "bounds": [
+      116,
+      22,
+      652,
+      746
+    ],
+    "silhouette_IoU": 0.9965,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "saturn",
+    "bytes": 410468,
+    "sha256": "d8ed31737ea063401c157bf4ad3ab0f311c120eea0d76f6c682e1500c9f280c8",
+    "internal_sand_rms": 13.16,
+    "palette_size": 6,
+    "grains": 17735,
+    "bounds": [
+      23,
+      98,
+      745,
+      669
+    ],
+    "silhouette_IoU": 0.9974,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "satellite",
+    "bytes": 327728,
+    "sha256": "f3414e14d4fd4361169a9ac683d241bcb1d02b2e6c82a3b0973f788b2476d22a",
+    "internal_sand_rms": 12.0,
+    "palette_size": 6,
+    "grains": 15718,
+    "bounds": [
+      23,
+      69,
+      745,
+      699
+    ],
+    "silhouette_IoU": 0.9978,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "rover",
+    "bytes": 419298,
+    "sha256": "8ef62c5798fb650bbf244662bb9a9ae1509fa6046fca20f57bf5096e55d16204",
+    "internal_sand_rms": 11.89,
+    "palette_size": 7,
+    "grains": 21665,
+    "bounds": [
+      23,
+      38,
+      745,
+      729
+    ],
+    "silhouette_IoU": 0.9981,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "astronaut",
+    "bytes": 309048,
+    "sha256": "dd4d08d390238b56ae09a8ed4be9a1ca54b2dff1467078e9514bbac3860ac400",
+    "internal_sand_rms": 14.29,
+    "palette_size": 6,
+    "grains": 19094,
+    "bounds": [
+      155,
+      22,
+      613,
+      746
+    ],
+    "silhouette_IoU": 0.9978,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "telescope",
+    "bytes": 259210,
+    "sha256": "0cd150de247b0f7fb242251af9bdbf5c075264ecfca95aca7130a0c63d8399e9",
+    "internal_sand_rms": 11.93,
+    "palette_size": 7,
+    "grains": 15826,
+    "bounds": [
+      135,
+      22,
+      633,
+      746
+    ],
+    "silhouette_IoU": 0.9935,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "moonbase",
+    "bytes": 461784,
+    "sha256": "4e219dfa5fa0c69fcfcd89028ac46c73aa383b4dbe7ca77f9bd51f77465e136c",
+    "internal_sand_rms": 13.37,
+    "palette_size": 6,
+    "grains": 22345,
+    "bounds": [
+      23,
+      34,
+      745,
+      733
+    ],
+    "silhouette_IoU": 0.9989,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "ufo",
+    "bytes": 402772,
+    "sha256": "0ad3a50b580fbf63e759f011679bf602902ef5a2f1a044c5e119ec7b885e6585",
+    "internal_sand_rms": 13.22,
+    "palette_size": 7,
+    "grains": 18948,
+    "bounds": [
+      23,
+      82,
+      745,
+      685
+    ],
+    "silhouette_IoU": 0.9985,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "plant",
+    "bytes": 381336,
+    "sha256": "425f955ea688217cf38cb447d95ec048a5529075612b4f3130fe0769fce1db3a",
+    "internal_sand_rms": 10.96,
+    "palette_size": 6,
+    "grains": 21792,
+    "bounds": [
+      100,
+      22,
+      668,
+      746
+    ],
+    "silhouette_IoU": 0.9945,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "kettle",
+    "bytes": 456280,
+    "sha256": "9a8186cede338c06e5a088d2ddcdad315f34f2570be6c2eaa745d3aae26f79ac",
+    "internal_sand_rms": 14.6,
+    "palette_size": 7,
+    "grains": 19994,
+    "bounds": [
+      23,
+      40,
+      745,
+      728
+    ],
+    "silhouette_IoU": 0.9977,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "lamp",
+    "bytes": 319106,
+    "sha256": "f3075e1edc3c6b6f6416b2dc4b16073e4780918bbb8d6d3a239dbe6a7f1c75a8",
+    "internal_sand_rms": 14.23,
+    "palette_size": 6,
+    "grains": 17466,
+    "bounds": [
+      125,
+      22,
+      643,
+      746
+    ],
+    "silhouette_IoU": 0.9963,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "books",
+    "bytes": 567808,
+    "sha256": "e1f1229661a1035d897787eb9cc27c7c91d8c13fd82c800f303414306d84b40a",
+    "internal_sand_rms": 11.89,
+    "palette_size": 6,
+    "grains": 26310,
+    "bounds": [
+      23,
+      42,
+      745,
+      726
+    ],
+    "silhouette_IoU": 0.9981,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "armchair",
+    "bytes": 471520,
+    "sha256": "c6bdb4a41c5d82552dd1db30cf5f7a1c1fd8a670bb99cf07cc12786a65d125c1",
+    "internal_sand_rms": 10.93,
+    "palette_size": 6,
+    "grains": 29808,
+    "bounds": [
+      72,
+      22,
+      696,
+      746
+    ],
+    "silhouette_IoU": 0.9986,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "clock",
+    "bytes": 452224,
+    "sha256": "b1f39485a4f1f5e8b95ca5dd95535b5ecc3e9a2c922585b55a31be592ec7c145",
+    "internal_sand_rms": 14.7,
+    "palette_size": 7,
+    "grains": 24159,
+    "bounds": [
+      128,
+      22,
+      640,
+      746
+    ],
+    "silhouette_IoU": 0.9972,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "fireplace",
+    "bytes": 559094,
+    "sha256": "1f6ace020b0f340259c1433d9da13a9e9c9a2d8030faf7f9203fa26711e64e4d",
+    "internal_sand_rms": 11.94,
+    "palette_size": 6,
+    "grains": 32823,
+    "bounds": [
+      70,
+      22,
+      698,
+      746
+    ],
+    "silhouette_IoU": 0.9973,
+    "uncovered_inside_authored_7px_pct": 0.0
+  },
+  {
+    "id": "mug",
+    "bytes": 515856,
+    "sha256": "0f798c911de0664962ee8497fd05aa42d2058ce226bb6acbf90184da260e1ff2",
+    "internal_sand_rms": 13.85,
+    "palette_size": 7,
+    "grains": 22251,
+    "bounds": [
+      23,
+      77,
+      745,
+      691
+    ],
+    "silhouette_IoU": 0.9985,
+    "uncovered_inside_authored_7px_pct": 0.0
+  }
+]

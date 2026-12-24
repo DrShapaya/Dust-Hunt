@@ -41,10 +41,34 @@ static func active_completed() -> Array:
 			if IDS.has(id) and not visible.has(id): visible.append(id)
 	return visible
 
+# The first missing level is unlocked. Completed levels remain replayable,
+# even if a legacy save completed them out of order.
+static func next_level() -> String:
+	var done:=active_completed()
+	for id in IDS:
+		if not done.has(id):return id
+	return IDS[IDS.size()-1]
+
+static func is_level_available(id:String) -> bool:
+	return IDS.has(id) and (active_completed().has(id) or id==next_level())
+
+static func is_completed(id:String) -> bool:
+	return IDS.has(id) and active_completed().has(id)
+
+static func album_art(id:String) -> String:
+	return "res://menu/assets/sand_album/"+id+".webp"
+
+static func group_index(id:String) -> int:
+	var pos:=IDS.find(id)
+	for i in range(STARTS.size()-1,-1,-1):
+		if pos>=STARTS[i]:return i
+	return 0
+
 static func mark_completed(id: String) -> void:
-	if not IDS.has(id):
+	if not is_level_available(id):
 		return
-	var current: Array = read("completed",[])
+	var raw=read("completed",[])
+	var current:Array=raw if raw is Array else []
 	if not current.has(id):
 		current.append(id)
 		save("completed",current)

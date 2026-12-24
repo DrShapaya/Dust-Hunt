@@ -29,7 +29,8 @@ var camera_pan := 0.
 var camera_half_width := 0.
 
 func setup(id: String) -> void:
-	level_id = id if Store.IDS.has(id) else "fox"
+	if not Store.is_level_available(id):return
+	level_id = id
 	if is_node_ready():
 		_reset.call_deferred()
 
@@ -65,7 +66,6 @@ func _ready() -> void:
 	hud.restart_requested.connect(func(): _reset.call_deferred())
 	hud.exit_requested.connect(func(): exit_to_home.emit())
 	hud.settings_changed.connect(_settings)
-	hud.level_requested.connect(setup)
 	get_viewport().size_changed.connect(_frame_camera)
 	_reset()
 
