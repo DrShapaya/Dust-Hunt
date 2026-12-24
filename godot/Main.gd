@@ -59,4 +59,43 @@ func _on_level_completed(level_id: String) -> void:
         return
     if current.level_id != level_id or not current.completed or not bool(current.state.get("cleared",false)):
         return
+    if switching:
+        return
     ProgressStore.mark_completed(level_id)
+    if not ProgressStore.is_completed(level_id):
+        return
+    switching = true
+    var stat_grains := int(current.state.get("total",0))
+    var stat_ticks := int(current.state.get("tick",0))
+    _show_victory.call_deferred(level_id,stat_grains,stat_ticks)
+
+func _show_victory(level_id:String,grains:int,ticks:int) -> void:
+    if not ProgressStore.is_completed(level_id):
+        switching=false
+        return
+    var scene := load("res://menu/Victory.tscn") as PackedScene
+    if scene==null:
+        switching=false
+        return
+    var victory:=scene.instantiate()
+    victory.setup(level_id,grains,ticks)
+    victory.next_requested.connect(_on_victory_next)
+    victory.replay_requested.connect(_on_victory_replay)
+    victory.home_requested.connect(_on_exit_to_home)
+    _replace(victory)
+
+func _on_victory_next(level_id:String) -> void:
+    if not is_instance_valid(current) or not current.has_signal("next_requested") or ProgressStore.active_completed().size()==ProgressStore.IDS.size() or level_id!=ProgressStore.next_level():
+        return
+    _on_victory_level(level_id)
+
+func _on_victory_replay(level_id:String) -> void:
+    if not is_instance_valid(current) or not current.has_signal("replay_requested") or current.level_id!=level_id or not ProgressStore.is_completed(level_id):
+        return
+    _on_victory_level(level_id)
+
+func _on_victory_level(level_id:String) -> void:
+    if switching or not ProgressStore.is_level_available(level_id):
+        return
+    ProgressStore.save("lastLevel",level_id)
+    _on_start_level(level_id)

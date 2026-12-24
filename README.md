@@ -2,7 +2,7 @@
 
 Dust Hunt is a cozy mobile puzzle about cleaning sand pictures with colorful robot vacuums. The native Godot game is developed for portrait Android screens, with a Windows development and export workflow. The original HTML simulation remains as a local reference and a source for the native physics kernel.
 
-Version 0.2.0 contains 40 illustrations across Animals, Fruits and Desserts, Transport, Space, and Home and Cozy. It introduces 6- and 7-color stages with five robot slots, generated illustrations, improved navigation and a safer exit route, and CPU optimizations preserving visual quality. The source includes generated art masters, palette masks, native menu/gameplay/room code and build tools. Version 0.2.0 adds a categorized sand-rendered album, sequential level progression and a native initial-settling optimization.
+Version 0.2.1 contains 40 illustrations across Animals, Fruits and Desserts, Transport, Space, and Home and Cozy. It introduces 6- and 7-color stages with five robot slots, generated illustrations, improved navigation and a safer exit route, and CPU optimizations preserving visual quality. The source includes generated art masters, palette masks, native menu/gameplay/room code and build tools. Version 0.2.0 adds a categorized sand-rendered album, sequential level progression and a native initial-settling optimization.
 
 ## Windows
 Install Godot 4.7.2 and Git LFS. From the project root, fetch LFS content (git lfs pull), then:
@@ -25,3 +25,7 @@ Third-party notices: THIRD_PARTY_NOTICES.md; packaged engine and dependency lice
 ## Validation (0.2.0)
 
 48 progression checks and 11 entry checks passed; three exact paired physics regressions completed 67,992 grains with 4,977 identical state comparisons and 416 identical visible-matrix comparisons. Stable 60 FPS on physical phones remains unverified. See docs/QA-0.2.0.md and docs/RELEASE-0.2.0.md.
+
+## Validation (0.2.1)
+
+Adds a dedicated animated victory screen, real statistics and next-level navigation. Genuine Fox victory and saved-progress transition to Wolf verified on Windows and Android x86_64 emulator. Physics remains B2; experimental workers were not shipped. See docs/QA-0.2.1.md and docs/RELEASE-0.2.1.md.
