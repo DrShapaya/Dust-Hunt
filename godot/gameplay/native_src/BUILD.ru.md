@@ -21,3 +21,8 @@ libdust_cpu.so для каждой архитектуры общая для debu
 
 ## 0.2.0 B2
 Before native build copy kernel.cpp and scatter_bridge.h, scatter_exact.h, scatter_constraints.h adjacent to SConstruct. Generate SandKernel.js with pack-physics.cjs.txt (R7 + apply_scatter_b2.cjs + scatter_b2_patch.json) and prepare_source.py; run the same SCons Android release commands above for both ABIs. Expected JS SHA256 502F917C3C25957CABEC1508551527E16D8BA0A0C3FD5E33D0A24E0690DEDD96. Native scatter callbacks are optional; Windows JS fallback remains intact. No worker. Compare literal embedded JS and four PT_LOAD 16 KiB segments.
+
+
+## 0.2.2 production kernel
+
+The active pack recipe ends with apply_suction_navigation_022.cjs (FINAL4 suction/navigation corrections, exact BASE-OPT empty-space proof, and R6D reserve consistency). From godot/gameplay: `node pack-physics.cjs.txt native_src/compiled_artwork.json SandKernel.js`. Expected packed JS SHA-256: `BD39BD4AB92AF91652D7F733EFBCFE071287ED4A4227F3E475EDF93BB4ED930C`. Rebuild both Android ABIs using the pinned dependencies and release commands above; verify the exact packed literal once in each .so and PT_LOAD 16 KiB alignment. Native SHA-256 values are maintained in library-sha256.txt. No experimental R5/recall implementation is included.

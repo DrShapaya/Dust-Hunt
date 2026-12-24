@@ -156,6 +156,7 @@ function mobileFoxMask(mask){
 }
 function makeKernel(id){
  let absorbed=0;
+ let recoverySerial=0,recoveryAbsorbed=-1,recoveryCount=0,recoveryUntil=-1;
  const sandLayout=sandLayouts[id]||sandLayouts.fox;
  let pigmentsDirty=true;const performance={now:()=>0},postMessage=()=>{pigmentsDirty=true;};
  
@@ -221,11 +222,26 @@ function chooseStation(pose, color, avoided, preferred=null) {
     }
   }
   const free = new Int8Array(boardSize);
+  // Exact empty-space proof for all yaw samples. The circumscribed
+  // AABB contains every original blocked() search rectangle; if every
+  // spatial bucket is empty and no body passes its existing broad
+  // overlap cutoff, all turn samples necessarily return false.
+  const turnMargin=.017,turnExtent=Math.hypot(rig.halfWidth*stage.robotScale,rig.halfLength*stage.robotScale)+groundPadding+turnMargin+1e-8;
+  function emptyTurnSpace(x,z){
+    if(!insideDriveArea(x,z))return false;
+    const limit=1.75+turnMargin;
+    for(const j of leavingBodies)if(j!==exitingSelf&&Math.hypot(j.x-x,j.z-z)<=limit)return false;
+    for(const other of vehicles)if(other!==driving){const p=other.pose;if(Math.hypot(p.x-x,p.z-z)<=limit)return false;}
+    const r=Math.min(cellCountX-1,cellX(x+turnExtent)),bottom=Math.min(cellCountZ-1,cellZ(z+turnExtent)),left=Math.max(0,cellX(x-turnExtent));
+    for(let row=Math.max(0,cellZ(z-turnExtent));row<=bottom;row++)for(let col=left;col<=r;col++)
+      if(restingHeads[row*cellCountX+col]!==-1)return false;
+    return true;
+  }
   function isFree(id) {
     if (id < 0) return false;
     if (!free[id]) {
       const x = nx[id], z = nz[id];
-      free[id] = density[id] || turnSamples.some(yaw => blocked(x, z, yaw, 0.017, color)) ? -1 : 1;
+      free[id] = density[id] > (driving?.softClear?4:0) || (!emptyTurnSpace(x,z)&&turnSamples.some(yaw => blocked(x,z,yaw,turnMargin,color))) ? -1 : 1;
     }
     return free[id] === 1;
   }
@@ -271,7 +287,8 @@ function chooseStation(pose, color, avoided, preferred=null) {
     }
   }
   // Test exact source material cells, never assume a sparse/coarse mixed cell is passable.
-  const approachOpen=(ax,az,bx,bz)=>visible(ax,az,bx,bz,color);
+  let narrowAccess=tick<recoveryUntil;
+  const approachOpen=(ax,az,bx,bz)=>visible(ax,az,bx,bz,color)||(narrowAccess&&materialRay(ax,az,bx,bz,color));
   let best = null;
   const detail=stock<=512, coverage=new Map();
   function exposed(node,cell,gx,gz,x,z){
@@ -303,7 +320,9 @@ function chooseStation(pose, color, avoided, preferred=null) {
     coverage.set(key,value);return value;
   }
   const approachDistances = [1.18, 1.48, 1.81, 2.13];
-  for (const permissive of [false, true]) {
+  for (let accessPass=(narrowAccess?2:0);accessPass<4;accessPass++) {
+    const permissive=(accessPass%2)===1;
+    if(accessPass===2){narrowAccess=true;sight.clear();coverage.clear();}
     for (let grainCell = 0; grainCell < boardSize; grainCell++) {
       if (!match[grainCell]) continue;
       const gx = sumX[grainCell];
@@ -439,7 +458,7 @@ function findKinematicEgress(pose,color,avoided=[]){
   return null;
 }
 
-const rig = sandVacuumRig;
+let lastAcceptedGlobal=0;const rig = sandVacuumRig;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function makeVacuumController(color, id, x, z, yaw) {
@@ -475,6 +494,7 @@ function makeVacuumController(color, id, x, z, yaw) {
   let senseIn = 0;
   let planIn = 0;
   let dry = 0;
+  let localCaptureTick=0, accessRecoveryUntil=0;
   let emptyTime = 0;
   let stalled = 0;
   let retreat = 0;
@@ -499,7 +519,8 @@ function makeVacuumController(color, id, x, z, yaw) {
   // Preserve the established dense-stencil sweep. Sparse local-tail repair
   // is enabled for freely traversable stripes and small open-pattern boards;
   // large masks use the existing exact-residual strategy.
-  const cleanupLocal=!stencil||total<2000;
+  let cleanupLocal=!stencil||total<2000;
+  let softClear=false, idleRetry=2, idleRevision=-1, softAtStock=-1;let softPending=null,softAttempt=null;
   const focusSkip=new Map();
   const exposure=new Map(), tailCooldown=new Map(), recentRemoved=new Map();
   let tailFocus=null, localRetargetIn=0;
@@ -513,15 +534,18 @@ function makeVacuumController(color, id, x, z, yaw) {
   const controller = {
     id, color, pose, mouthVelocity, flights, localX, localZ,
     get launched() { return launched; },
-    get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey);},
+    get softClear() { return softClear; },
+    get accessRecovery(){return tick<accessRecoveryUntil||tick<recoveryUntil;},
+    get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey||softPending!==null); },
     get remaining() { return stock[color]; },
     get finished() { return stock[color] === 0 && flights.length === 0 && speed < 0.018
       && !retreat && recovery.length === 0 && Math.abs(steer) < 0.018
       && Object.values(servo).every(value => Math.abs(value) < 0.018); },
     get pickupCredit() { return pickupCredit; },
-    launch() { launched = true; },
+    launch() { launched = true;lastAcceptedGlobal=tick; },
     takeGrain() { alternateBudget=3;stock[color]--; pickupCredit--; dry = 0;if(!cleanupLocal)escapeBudget=3; },
     acceptGrain(x,z) {
+      localCaptureTick=tick;lastAcceptedGlobal=tick;
       if(!cleanupLocal)return;
       dry=0;escapeBudget=3;localBudget=2;lastActualPickup=tick;
       if(Number.isFinite(x)&&Number.isFinite(z)){
@@ -597,7 +621,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       const dx = position[p] - pose.x;
       const dz = position[p + 2] - pose.z;
       if(preferred&&Math.hypot(position[p]-preferred.x,position[p+2]-preferred.z)>preferred.radius)continue;
-      if (dx * dx + dz * dz > 9.0 || !visible(pose.x,pose.z,position[p],position[p+2],color)) continue;
+      if (dx * dx + dz * dz > 9.0 || !(visible(pose.x,pose.z,position[p],position[p+2],color)||((tick<accessRecoveryUntil||tick<recoveryUntil)&&nozzleAccess(pose,position[p],position[p+2],color)))) continue;
       const across = localX(position[p], position[p + 2]) - originX;
       const forward = originZ - localZ(position[p], position[p + 2]);
       if (forward < (Math.abs(across) > 0.62 ? 0.26 : 0.39) || forward > 2.85 || Math.abs(across) > 1.32) continue;
@@ -673,7 +697,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       if(preferred&&Math.hypot(position[p]-preferred.x,position[p+2]-preferred.z)>preferred.radius)continue;
       const distance2 = dx * dx + dz * dz;
       if (distance2 < 0.53 || distance2 > (rig.reachMax + 0.36) ** 2) continue;
-      if(!visible(pose.x,pose.z,position[p],position[p+2],color))continue;
+      if(!(visible(pose.x,pose.z,position[p],position[p+2],color)||((tick<accessRecoveryUntil||tick<recoveryUntil)&&nozzleAccess(pose,position[p],position[p+2],color))))continue;
       const bearing = angleDelta(pose.yaw, Math.atan2(dx, dz));
       if (Math.abs(bearing) > (cleanupLocal?1.17:1.24)) continue;
       const distance = Math.sqrt(distance2);
@@ -942,12 +966,17 @@ function makeVacuumController(color, id, x, z, yaw) {
     }
   }
 
+  function scheduleSoft(){
+    if(softClear||stock[color]>128||stock[color]===0)return;const key=trafficKey(controller);
+    if(softAttempt!==key)softPending={key,due:tick+135};
+  }
   function park(reason='no-accessible-station'){
     pose.waiting=true;pose.waitReason=reason;waitKey=trafficKey(controller);wakeAt=tick+90;pose.flow=0;speed=steer=retreat=0;
     working=false;hasTarget=false;station=null;recovery.length=0;waypoint=null;stalled=noProgress=0;
     localHold=0;planIn=.38;for(const key of Object.keys(servo))servo[key]=0;
   }
   function replan(escape = false) {
+    if(softClear&&stock[color]<softAtStock){softClear=false;if(blocked(pose.x,pose.z,pose.yaw,0,color))softClear=true;else softAtStock=-1;}
     const emptyFailure=emptyTime>.24&&!hasTarget;
     if (dry > 0.8 || stalled > 0.45 || emptyFailure || (working && dry > .3 && !hasTarget)) {
       const end = escape && station?.path.at(-1);
@@ -967,6 +996,7 @@ function makeVacuumController(color, id, x, z, yaw) {
     if (escape) {
       if(escapeBudget<=0){
         if(alternateBudget>0){alternateBudget--;const plan=chooseStation(pose,color,avoid);if(plan?.path?.length){let x=pose.x,z=pose.z,length=0;for(const p of plan.path){length+=Math.hypot(p.x-x,p.z-z);x=p.x;z=p.z;}if(length<=2.4){station=plan;return;}}}
+        scheduleSoft();
         park('route-collision');return;
       }escapeBudget--;
       planRetreat();
@@ -1011,6 +1041,7 @@ function makeVacuumController(color, id, x, z, yaw) {
           if(escapeBudget>0){escapeBudget--;planRetreat();
             if(retreat||recovery.length)return;
           }
+          scheduleSoft();
           requestClearPassage();park('no-route-from-current-pose');return;
         }
         planIn = station ? 0 : 0.48;
@@ -1018,7 +1049,7 @@ function makeVacuumController(color, id, x, z, yaw) {
           if(cleanupLocal){localBudget--;localHold=.77;localRetry=.72;localRetargetIn=.12;}
           else {localHold=.69;localRetry=1.6;}
         }
-        else if(!station){requestClearPassage();park();return;}
+        else if(!station){scheduleSoft();requestClearPassage();park();return;}
       }
       if (!station) {
         drive(pose.yaw, 0);
@@ -1061,6 +1092,7 @@ function makeVacuumController(color, id, x, z, yaw) {
     if(tailFocus&&validateTail())return;
     workingTime += timeStep;
     dry += timeStep;
+    if(workingTime>.45&&tick-localCaptureTick>=54)accessRecoveryUntil=tick+135;
     senseIn -= timeStep;
     if (senseIn <= 0) {
       if(cleanupLocal&&!tailFocus&&workingTime>.28){
@@ -1091,6 +1123,11 @@ function makeVacuumController(color, id, x, z, yaw) {
     if (controller.finished) return;
     if(pose.waiting){
       if(!controller.needsWake||tick<wakeAt)return;
+      if(softPending!==null){const key=trafficKey(controller);
+        if(key!==softPending.key||stock[color]===0){softPending=null;}
+        else if(tick<softPending.due||tick-lastAcceptedGlobal<225){return;}
+        else{softAttempt=key;softClear=true;softAtStock=stock[color];softPending=null;}
+      }
       pose.waiting=false;delete pose.waitReason;planIn=0;escapeBudget=3;localBudget=2;
     }
     const suction=(working&&(cleanupLocal?hasTarget:Number.isFinite(nearest)))||localHold>0;
@@ -1533,12 +1570,14 @@ function flagRay(ax,az,bx,bz,color){
 // For such an exact target, ray-test the actual grain surface and current
 // foreign radii instead of treating its old source cell as physically occupied.
 function tailPhysicalRay(ax,az,bx,bz,color){
-  if(!stencil||stock.reduce((n,v)=>n+v,0)>8||access.ray(bx,bz,bx,bz,color))return false;
-  let radius=0;
+  if(!stencil||stock.reduce((n,v)=>n+v,0)>8)return false;
+  const stale=!access.ray(bx,bz,bx,bz,color);let radius=0,overlap=false;
   groundInCircle(bx,bz,1e-5,(id)=>{if(grain[id*3+1]===color)radius=grain[id*3];});
   if(radius<=0)return false;
+  groundInCircle(bx,bz,radius+.08,(id)=>{if(grain[id*3+1]===color)return;const p=id*4;if(Math.hypot(position[p]-bx,position[p+2]-bz)<(radius+grain[id*3])*.5)overlap=true;});
+  if(!stale&&!overlap)return false;
   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
-  if(len>1e-8){const k=Math.max(0,1-radius*.85/len);bx=ax+dx*k;bz=az+dz*k;}
+  if(len>1e-8){const k=Math.max(0,1-radius*(overlap?1.02:.85)/len);bx=ax+dx*k;bz=az+dz*k;}
   return flagRay(ax,az,bx,bz,color);
 }
 
@@ -1574,7 +1613,7 @@ function visible(ax,az,bx,bz,color){
   return flagRay(ax+ox,az+oz,bx,bz,color)&&flagRay(ax-ox,az-oz,bx,bz,color);
 }
 function trafficKey(me){return materialRevision+':'+vehicles.filter(v=>v!==me)
-  .map(v=>[v.id,Math.round(v.pose.x*3),Math.round(v.pose.z*3),Math.round(v.pose.yaw*2)].join('/')).join(',');}
+  .map(v=>[v.id,Math.round(v.pose.x*3),Math.round(v.pose.z*3),Math.round(v.pose.yaw*2)].join('/')).join(',')+':recovery:'+recoverySerial;}
 const liftCharge = new Float32Array(total);
 const lastExposed = new Uint32Array(total);
 const creep = new Float32Array(total);
@@ -1589,6 +1628,12 @@ const yard = createSandYard(bandCount,stage.dockZ);
    // A symbolic search of this exact rack: at most 3^7 valid states. It never
    // modifies stock. Accept only if every required material can eventually be
    // dispatched, respecting the five leases and the three physical queue columns.
+   function reserveAllows(running,done,next,used=bits(running)){
+     if(stencil.criticalGate===undefined)return true;
+     let needed=0;
+     for(const gate of [].concat(stencil.criticalGate))for(let c=gate;c>=0;c-=3){const bit=1<<c;if(!((running|done)&bit))needed|=bit;}
+     return !(needed&&used+bits(needed)>=yard.slots.length&&!(needed&next));
+   }
    function hasRoute(started,done){
      if(done===completeMask)return true;
      const key=(started<<bandCount)|done;if(planMemo.has(key))return planMemo.get(key);
@@ -1596,7 +1641,7 @@ const yard = createSandYard(bandCount,stage.dockZ);
      if(finish){if(hasRoute(started,done|finish)){planMemo.set(key,true);return true;}}
      if(bits(started&~done)<5){
        for(let c=0;c<bandCount;c++){const bit=1<<c;
-         if(!((started|done)&bit)&&(c<3||((started|done)&(1<<(c-3))))&&hasRoute(started|bit,done)){planMemo.set(key,true);return true;}
+         if(!((started|done)&bit)&&(c<3||((started|done)&(1<<(c-3))))&&reserveAllows(started&~done,done,bit)&&hasRoute(started|bit,done)){planMemo.set(key,true);return true;}
        }
      }
      planMemo.set(key,false);return false;
@@ -1615,11 +1660,7 @@ const yard = createSandYard(bandCount,stage.dockZ);
      if(used===yard.slots.length)return "full";
      // Per-art physically verified gate priorities. Do not prescribe a global sequence.
      // Preserve enough free leases for required reachable primary/column predecessors.
-     if(stencil.criticalGate!==undefined){
-       let needed=0;
-       for(const gate of [].concat(stencil.criticalGate))for(let c=gate;c>=0;c-=3){const bit=1<<c;if(!((running|finished)&bit))needed|=bit;}
-       if(needed && used+bits(needed)>=yard.slots.length && !(needed&next))return "enclosed";
-     }
+     if(!reserveAllows(running,finished,next,used))return "enclosed";
      if(!hasRoute(running|finished|next,finished))return "enclosed";
      return "ready";
    }
@@ -1673,6 +1714,7 @@ function blocked(x, z, yaw, margin = 0, color = -1) {
   }
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
+  const soft=exitingSelf?!!exitingSelf.softExit:!!driving?.softClear;let contact=0,deep=0;
   const width = Math.abs(cos) * rig.halfWidth*stage.robotScale + Math.abs(sin) * rig.halfLength*stage.robotScale + groundPadding + margin;
   const depth = Math.abs(sin) * rig.halfWidth*stage.robotScale + Math.abs(cos) * rig.halfLength*stage.robotScale + groundPadding + margin;
   for (let row = Math.max(0, cellZ(z - depth)); row <= Math.min(cellCountZ - 1, cellZ(z + depth)); row++) {
@@ -1681,7 +1723,12 @@ function blocked(x, z, yaw, margin = 0, color = -1) {
         if (status[id] !== 0) continue;
         const p = id * 4;
         const radius = grain[id * 3] + 0.012 + margin;
-        if (overlapsBody(x, z, sin, cos, position[p], position[p + 2], radius)) return true;
+        if (overlapsBody(x, z, sin, cos, position[p], position[p + 2], radius)) {
+          if(!soft||++contact>8)return true;
+          const across=Math.abs((position[p]-x)*cos-(position[p+2]-z)*sin), forward=Math.abs((position[p]-x)*sin+(position[p+2]-z)*cos);
+          // Deep wheel footprint is restricted to up to four grains; shallower contacts may graze a boundary.
+          if(across<rig.halfWidth*stage.robotScale-.03&&forward<rig.halfLength*stage.robotScale-.03&&++deep>3)return true;
+        }
       }
     }
   }
@@ -1810,6 +1857,11 @@ function rolledIntoDeparting(ax,az,bx,bz,r){
    return true;
  }return false;
 }
+function nozzleAccess(vacuum,bx,bz,color){
+  if(!materialRay(vacuum.mouthX,vacuum.mouthZ,bx,bz,color))return false;
+  if(visible(vacuum.x,vacuum.z,bx,bz,color))return true;
+  return materialRay(vacuum.x,vacuum.z,vacuum.mouthX,vacuum.mouthZ,color);
+}
 const pickLocalX=new Float64Array(total),pickLocalZ=new Float64Array(total);
 function pickUp(vehicle) {
   const { pose: vacuum, color, flights } = vehicle;
@@ -1849,7 +1901,12 @@ function pickUp(vehicle) {
         const across = relativeX * cos - relativeZ * sin;
         const depth = relativeX * sin + relativeZ * cos;
         const column=shieldingColumn(pickLocalX[id]);
-        const shielding = smooth(1 - (edgeByColumn[column] - pickLocalZ[id] - 0.045) / 0.23);
+        const bodyShield = smooth(1 - (edgeByColumn[column] - pickLocalZ[id] - 0.045) / 0.23);
+        const floorLead = Math.max(0, vacuum.mouthY - position[p+1]) / pitchTan;
+        // Bounded front lip of nozzle: the closest layer is lifted, not the
+        // whole field behind it. Far layers still get the normal attenuation.
+        const localFront=smooth(1-Math.abs(depth-floorLead)/.23)*smooth(1-Math.abs(across)/.38);
+        const shielding=vehicle.accessRecovery?Math.max(bodyShield,localFront):bodyShield;
         const seam = seamFlow * smooth((seamWidth + 0.10 - seamDistance(color, position[p + 2])) / 0.16);
         const side = Math.max(0, Math.abs(across) - 0.17);
         const outerFlow = smooth(1 - Math.max(0, depth - 0.08) / fieldDepth)
@@ -1862,8 +1919,7 @@ function pickUp(vehicle) {
         const coreDistance = Math.hypot(across / 0.58, (depth - floorIntercept) / 0.54);
         const core = 1.18 * smooth(1 - coreDistance);
         const pressure = Math.max(core, outerFlow) * vacuum.flow;
-        if (pressure <= 0 || !visible(vacuum.x,vacuum.z,position[p],position[p+2],color)
-          || !materialRay(mouthX,mouthZ,position[p],position[p+2],color)) continue;
+        if (pressure <= 0 || (vehicle.accessRecovery? !nozzleAccess(vacuum,position[p],position[p+2],color):(!visible(vacuum.x,vacuum.z,position[p],position[p+2],color)||!materialRay(mouthX,mouthZ,position[p],position[p+2],color)))) continue;
 
         vehicle.noteExposed(id,pressure);
         const elapsed = tick - lastExposed[id];
@@ -2009,6 +2065,8 @@ function flyToNozzle(vehicle) {
 }
 
 function cleanStep() {
+  if(recoveryAbsorbed!==absorbed){recoveryAbsorbed=absorbed;recoveryCount=0;}
+  if(yard.slots.every(Boolean)&&recoveryCount<2&&tick>=recoveryUntil&&tick-lastAcceptedGlobal>=270){recoveryCount++;recoverySerial++;recoveryUntil=tick+1080;}
   if (paintQueue.length) {
     for (const [x, z] of paintQueue.splice(0)) paintGround(x, z);
   }
@@ -2024,7 +2082,7 @@ function cleanStep() {
 }
 
 let settling=true, paused=false, speed=1, timer=null, last=performance.now(), credit=0, acks=[];
-const hasWork=()=>settling||yard.hasWork()||vehicles.some(v=>v.flights.length||v.needsWake)||manual.active||manual.flights.length>0||paintQueue.length>0;
+const hasWork=()=>settling||yard.hasWork()||(yard.slots.every(Boolean)&&(recoveryCount<2||tick<recoveryUntil))||vehicles.some(v=>v.flights.length||v.needsWake)||manual.active||manual.flights.length>0||paintQueue.length>0;
 let clearedLevel=false;
 function confirmedLevelClear(){
   // stock decreases at lift-off; only settled, absorbed grains can finish a level.
@@ -2078,7 +2136,8 @@ function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
       const safe=(n)=>{if(!pass[n]){const x=nodeX(n),z=nodeZ(n);pass[n]=insideDriveArea(x,z)&&turnSamples.every(a=>!blocked(x,z,a,.045,j.color))?1:-1;}return pass[n]===1;};
       let finish=-1;
       for(let f=0;f<q.length&&finish<0;f++){const n=q[f];if(finishedCell(n)){finish=n;break;}for(const [a,b] of [[0,-1],[-1,0],[1,0],[0,1]]){const m=n+a+b*boardCols;if(m<0||m>=boardSize||Math.abs(n%boardCols-m%boardCols)>1||parent[m]!==-2||!safe(m))continue;parent[m]=n;q.push(m);}}
-      if(finish<0){j.exitRoute=null;return;}
+      if(finish<0){j.exitRoute=null;j.failedExitRoutes=(j.failedExitRoutes||0)+1;if(j.failedExitRoutes>=3&&tick-lastAcceptedGlobal>=225)j.softExit=true;if(absorbed===total&&j.failedExitRoutes>=3)j.exitBlocked=.43;return;}
+      j.failedExitRoutes=0;
       const path=[];for(let n=finish;n!==root;n=parent[n])path.push([nodeX(n),nodeZ(n)]);path.reverse();
       const p=[];for(const pt of path){if(p.length>=2){const [a,b]=p.slice(-2);if((Math.abs(a[0]-b[0])<.001&&Math.abs(pt[0]-b[0])<.001)||(Math.abs(a[1]-b[1])<.001&&Math.abs(pt[1]-b[1])<.001))p.pop();}p.push(pt);}j.exitRoute=p;
     }

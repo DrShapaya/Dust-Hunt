@@ -24,5 +24,6 @@ const applyNavigationR1=require("./native_src/apply_navigation_r1.cjs");
 const applyNavigationR6=require("./native_src/apply_navigation_r6.cjs");
 const optimize60=require("./native_src/perf60/apply-kernel.cjs");
 const applyScatterB2=require("./native_src/apply_scatter_b2.cjs");
-fs.writeFileSync(process.argv[3]||path.join(here,"SandKernel.js"),applyScatterB2(optimize60(applyNavigationR6(applyNavigationR1(optimizeRuntime("// Generated deterministic Dust Hunt kernel; source "+stamp+"\n"+common+"\n"+runtime.replace("/* PHYSICS */",body)))))));
+const apply022=require("./native_src/apply_suction_navigation_022.cjs");
+fs.writeFileSync(process.argv[3]||path.join(here,"SandKernel.js"),apply022(applyScatterB2(optimize60(applyNavigationR6(applyNavigationR1(optimizeRuntime("// Generated deterministic Dust Hunt kernel; source "+stamp+"\n"+common+"\n"+runtime.replace("/* PHYSICS */",body))))))));
 console.log("Production source:",stamp);

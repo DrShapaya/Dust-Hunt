@@ -41,6 +41,21 @@ func setup(side:float):
 	if not _built:return
 	var h:=side/2.
 	_board.mesh=_mesh([[h-.035,h-.035,.19,-.19,.67],[h,h,.21,-.14,.79],[h,h,.21,-.042,.91],[h-.055,h-.055,.18,0,1.02],[h-.16,h-.16,.14,0,1.]])
+	_smooth_contact_shadow(_board)
+# Shadow-only twins share the exact render mesh and material. A small vertical
+# separation avoids bevel self-shadow acne without changing the global light,
+# receiving shadows, visible geometry, or the number of submitted shadow meshes.
+static func _smooth_contact_shadow(m:MeshInstance3D)->void:
+	m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var proxy:=m.get_node_or_null("ContactShadow") as MeshInstance3D
+	if proxy==null:
+		proxy=MeshInstance3D.new()
+		proxy.name="ContactShadow"
+		proxy.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		proxy.position.y=-.06
+		m.add_child(proxy)
+	proxy.mesh=m.mesh
+	proxy.material_override=m.material_override
 func set_dark(on:bool):
 	_dark=on
 	if not _built:return
@@ -53,7 +68,7 @@ func set_sockets(points:Array):
 		if i>=points.size():
 			_sockets[i].hide();continue
 		if i>=_sockets.size():
-			var n:=MeshInstance3D.new();n.mesh=_socket;n.material_override=_socket_mat;add_child(n);_sockets.append(n)
+			var n:=MeshInstance3D.new();n.mesh=_socket;n.material_override=_socket_mat;add_child(n);_smooth_contact_shadow(n);_sockets.append(n)
 		var point:Vector2=points[i]
 		_sockets[i].position=Vector3(point.x,0,point.y);_sockets[i].show()
 func set_trays(items:Array):
@@ -65,7 +80,7 @@ func set_trays(items:Array):
 		var t:Dictionary=items[i]
 		var alpha:=float(t.get("alpha",1.))
 		if i>=_trays.size():
-			var n:=MeshInstance3D.new();n.mesh=_dish;n.material_override=_material(Color.WHITE);add_child(n);_trays.append(n)
+			var n:=MeshInstance3D.new();n.mesh=_dish;n.material_override=_material(Color.WHITE);add_child(n);_smooth_contact_shadow(n);_trays.append(n)
 		var m:=_trays[i]
 		m.visible=alpha>.007
 		if not m.visible:continue
