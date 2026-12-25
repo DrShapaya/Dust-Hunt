@@ -2,7 +2,7 @@
 
 Dust Hunt is a cozy mobile puzzle about cleaning sand pictures with colorful robot vacuums. The native Godot game is developed for portrait Android screens, with a Windows development and export workflow. The original HTML simulation remains as a local reference and a source for the native physics kernel.
 
-Version 0.2.2 contains 40 illustrations across Animals, Fruits and Desserts, Transport, Space, and Home and Cozy. It includes 6- and 7-color stages with five robot slots, generated illustrations, improved navigation and a safer exit route, and CPU optimizations preserving visual quality. The source includes generated art masters, palette masks, native menu/gameplay/room code and build tools. Version 0.2.0 adds a categorized sand-rendered album, sequential level progression and a native initial-settling optimization.
+Version 0.2.3 contains 40 campaign illustrations across Animals, Fruits and Desserts, Transport, Space, and Home and Cozy. It includes 6- and 7-color stages with five robot slots, generated illustrations, improved navigation and a safer exit route, and CPU optimizations preserving visual quality. The source includes generated art masters, palette masks, native menu/gameplay/room code and build tools. Version 0.2.0 adds a categorized sand-rendered album, sequential level progression and a native initial-settling optimization.
 
 ## Windows
 Install Godot 4.7.2 and Git LFS. From the project root, fetch LFS content (git lfs pull), then:
@@ -34,3 +34,7 @@ Adds a dedicated animated victory screen, real statistics and next-level navigat
 ## Validation (0.2.2)
 
 Improves accessible sand pickup and small-debris recovery, removes jagged edge shadows, optimizes exact empty-space route checks, and makes symbolic color-admission checks consistent with actual taps. The existing five-slot capacity and level artwork are unchanged. No automatic recall or experimental multi-robot coordinator ships here. See docs/RELEASE-0.2.2.md for validation and limits.
+
+## New in 0.2.3
+
+The Workshop now offers three optional capacity trials: Fox (12 robots), Satellite and Telescope (9 each). These are separate from the 40-level campaign. Robots share color targets and leave when their individual capacities are filled. Trial completions and campaign unlocks are saved separately. See [release notes](docs/RELEASE-0.2.3.md).

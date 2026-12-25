@@ -7,6 +7,9 @@ const CrystalShader = preload("res://gameplay/Grain.gdshader")
 const Stage = preload("res://models/StageProps.gd")
 const VacuumScene = preload("res://models/Vacuum.tscn")
 const HudScene = preload("res://menu/GameHud.tscn")
+const CapacityOverlay = preload("res://gameplay/CapacityOverlay.gd")
+const Trials=preload("res://menu/capacity_trials.gd")
+var trial_mode:=false
 var level_id := "fox"
 var kernel
 var camera := Camera3D.new()
@@ -15,6 +18,7 @@ var grains := MultiMeshInstance3D.new()
 var mm := MultiMesh.new()
 var robots := {}
 var hud
+var capacity_overlay
 var state := {}
 var colors: Array[Color] = []
 var fixed_credit := 0.0
@@ -28,8 +32,14 @@ var dark := false
 var camera_pan := 0.
 var camera_half_width := 0.
 
+func setup_trial(id:String) -> void:
+	if is_node_ready() or not Trials.permits(id):return
+	trial_mode=true
+	level_id=id
+
 func setup(id: String) -> void:
 	if not Store.is_level_available(id):return
+	trial_mode=false
 	level_id = id
 	if is_node_ready():
 		_reset.call_deferred()
@@ -53,6 +63,8 @@ func _ready() -> void:
 	sun.directional_shadow_max_distance=70.
 	var layer:=CanvasLayer.new()
 	add_child(layer)
+	capacity_overlay=CapacityOverlay.new()
+	layer.add_child(capacity_overlay)
 	hud=HudScene.instantiate()
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -81,7 +93,7 @@ func _reset() -> void:
 		if script==null or not script.can_instantiate():
 			push_error("Native sand CPU extension could not load."); return
 		kernel=script.new()
-	kernel.init_level(level_id)
+	kernel.init_level(("trial:"+level_id) if trial_mode else level_id)
 	state=JSON.parse_string(kernel.snapshot_json())
 	colors.clear()
 	for rgb in state.palette:
@@ -110,13 +122,14 @@ func _reset() -> void:
 	_settings(Store.get_settings())
 	hud.speed=1
 	hud.set_paused(false)
-	hud.set_level(level_id)
+	hud.set_level(level_id,trial_mode)
 	_frame_camera()
 	_refresh()
 
 func _pause(value:bool) -> void:
 	paused=value
 	if paused:_release_cursor()
+	if is_instance_valid(capacity_overlay):capacity_overlay.visible=not paused and bool(state.get("stage",{}).get("capacityMode",false))
 	fixed_credit=0.;frame_credit=0.
 
 func _settings(s:Dictionary) -> void:
@@ -131,15 +144,25 @@ func _frame_camera() -> void:
 	if vp.y<1 or vp.x<1:return
 	var aspect:=vp.x/vp.y
 	var head:=48. if vp.y<500 else 100.
+	var capacity_mode:=bool(state.stage.get("capacityMode",false))
+	if capacity_mode:
+		var ui_k:=float(capacity_overlay.ui_density()) if is_instance_valid(capacity_overlay) else 1.
+		head=maxf(head, maxf(64.,float(hud.tag_min_y))+106.*ui_k)
 	var foot:=30.
 	var usable:=maxf(.42,1.-(head+foot)/vp.y)
 	var st:Dictionary=state.stage
 	var u:=Vector3(0.,13.,9.3).normalized()
 	var top:=maxf(float(st.side)/2.,maxf(6.,float(st.artDepth)/2.+2.2)+.85)*u.y+.82*u.z
-	var bottom:float=(float(st.rackZ)+5.25)*u.y+.1
+	# Frame the original near tray rows, never the number of authored jobs.
+	# Additional physical ranks continue below the viewport.
+	var rack_depth:=5.25
+	var bottom:float=(float(st.rackZ)+rack_depth)*u.y+.1
 	var half_width:=maxf(maxf(8.35,maxf(6.5,float(st.artWidth)/2.+2.06)+1.05),(top+bottom)*.5*aspect/usable)
 	# Keep navigation in the original metric; increase the projected art exactly once.
-	half_width/=1.20
+	if capacity_mode:
+		var horizontal_min:=maxf(8.35,maxf(6.5,float(st.artWidth)/2.+2.06)+1.05)/1.20
+		half_width=maxf(horizontal_min,(top+bottom)*.5*aspect/usable)
+	else:half_width/=1.20
 	# Keep both the artwork and all active bodies/nozzles visible on side passes.
 	# Follow horizontally first. Widen only if simultaneous opposite passes demand it.
 	var x_min:float=-float(st.artWidth)*.5-.12
@@ -169,6 +192,7 @@ func _frame_camera() -> void:
 	camera.position=45.*u+focus
 	camera.look_at(focus,Vector3.UP)
 	hud.set_level_tag_y(maxf(head,(1.-top/half_height-y_shift/half_height)*vp.y*.5-7.))
+	if is_instance_valid(capacity_overlay):capacity_overlay.update_layout(state,colors,camera,maxf(64.,float(hud.tag_min_y)),dark,paused)
 
 func _physics_process(dt:float) -> void:
 	if kernel==null or paused or not state.get("active",true):return
@@ -183,6 +207,11 @@ func _physics_process(dt:float) -> void:
 		frame_credit=fmod(frame_credit,1./36.)
 		_refresh()
 
+func _queue_in_frame(p:Dictionary, margin:float=0.) -> bool:
+	var screen:=camera.unproject_position(Vector3(float(p.x),.25,float(p.z)))
+	var vp:=get_viewport().get_visible_rect().size
+	return screen.x>=-margin and screen.x<=vp.x+margin and screen.y>=-margin and screen.y<=vp.y+margin
+
 func _refresh() -> void:
 	state=JSON.parse_string(kernel.snapshot_json())
 	_frame_camera()
@@ -190,8 +219,16 @@ func _refresh() -> void:
 	mm.buffer=bytes.to_float32_array()
 	# Native buffer packs only absorbed (status=2) grains out, preserving visible draw order.
 	mm.visible_instance_count=int(state.get("visibleCount",state.count))
+	# Cull render objects far below the screen only. The kernel retains all actual
+	# queue positions, continuous shifts and leases. Prewarm a full margin so no
+	# visible body or tray ever vanishes or teleports on its way into the frame.
+	var queue_hidden:Dictionary={}
+	if bool(state.stage.get("capacityMode",false)):
+		for p in state.poses:
+			if p.phase=="queue" and not _queue_in_frame(p,120.):queue_hidden[int(p.id)]=true
 	var trays:Array=[]
 	for original in state.trays:
+		if queue_hidden.has(int(original.id)):continue
 		var t:Dictionary=original.duplicate()
 		t.color=colors[int(t.color)]
 		trays.append(t)
@@ -199,6 +236,7 @@ func _refresh() -> void:
 	var seen:Dictionary={}
 	for p in state.poses:
 		var id:=int(p.id)
+		if queue_hidden.has(id):continue
 		seen[id]=true
 		if not robots.has(id):
 			var r=VacuumScene.instantiate()
@@ -254,11 +292,19 @@ func _unhandled_input(event:InputEvent) -> void:
 		if pointer==-1:_point_cursor(event.position,false)
 		return
 	else:return
+	if bool(state.get("stage",{}).get("capacityMode",false)) and not get_viewport().get_visible_rect().has_point(event.position):return
+	# Capacity badges are a second manual hit region for the same ready queue job.
+	if is_instance_valid(capacity_overlay) and capacity_overlay.visible:
+		var badge_id:int=capacity_overlay.queue_pick(event.position)
+		if badge_id>=0:
+			if dispatch_robot(badge_id):get_viewport().set_input_as_handled()
+			return
 	# Hit test queue in viewport pixels, as the mobile HTML overlay did.
 	var best=-1
 	var score:=INF
 	for p in state.get("poses",[]):
 		if p.phase!="queue" or int(p.rank)!=0:continue
+		if bool(state.get("stage",{}).get("capacityMode",false)) and not _queue_in_frame(p):continue
 		var point:=Vector3(float(p.x),.25,float(p.z))
 		var screen:=camera.unproject_position(point)
 		var unit:float=camera.unproject_position(point+Vector3.RIGHT).distance_to(screen)
@@ -269,6 +315,7 @@ func _unhandled_input(event:InputEvent) -> void:
 	if best>=0:
 		if dispatch_robot(best):get_viewport().set_input_as_handled()
 		return
+	if bool(state.get("stage",{}).get("capacityMode",false)):return
 	if pointer==-99:
 		pointer=finger
 		_point_cursor(event.position,false)
@@ -279,6 +326,7 @@ func _release_cursor()->void:
 	cursor.hide()
 
 func _point_cursor(screen:Vector2,paint:bool)->void:
+	if bool(state.get("stage",{}).get("capacityMode",false)):return
 	var point=Plane(Vector3.UP,0.).intersects_ray(camera.project_ray_origin(screen),camera.project_ray_normal(screen))
 	if point==null:return
 	kernel.set_cursor(point.x,point.z,true,paint)

@@ -50,12 +50,16 @@ function sandStage(layout) {
 }
 // Queue, dock leases and presentation motion run on the same fixed clock as the grains.
 // Shared, pure factory: the worker receives its source and has no DOM dependency.
-function createSandYard(colors,dockZ=5.15) {
+function createSandYard(colors,dockZ=5.15,jobPlan=null) {
   const phaseTime = { transfer: 0.62, docked: 0.19, fade: 0.48 };
   const slotX = [-5.2, -2.6, 0, 2.6, 5.2], rackZ=dockZ+2.55;
   const slots = slotX.map(() => null);
   const ease = v => { const t=Math.max(0, Math.min(1,v)); return t*t*(3-2*t); };
-  const jobs = Array.from({length:9}, (_, id) => {
+  const initialRanks=[0,0,0];
+  const jobs = jobPlan?jobPlan.map((spec,id)=>{
+    const col=spec.col??id%3,row=initialRanks[col]++;
+    return {id,col,color:spec.color,quota:spec.quota,accepted:0,reservedIDs:new Set(),acceptedIDs:new Set(),phase:'queue',age:0,x:(col-1)*3.1,z:rackZ+row*2.15,rank:row,slot:-1,controller:null,yaw:Math.PI};
+  }):Array.from({length:9}, (_, id) => {
     const col = id%3, row = Math.floor(id/3);
     return {id, col, color:(row*(colors === 3 ? 1 : 3)+col)%colors, phase:'queue', age:0,
       x:(col-1)*3.1, z:rackZ+row*2.15, rank:row, slot:-1, controller:null, yaw:Math.PI};
@@ -154,10 +158,13 @@ function mobileFoxMask(mask){
  }
  return out;
 }
+const trialLayouts=Object.create(null);
+for(const [id,p] of Object.entries({"fox":[{"color":0,"quota":2813},{"color":1,"quota":3400},{"color":2,"quota":2300},{"color":3,"quota":2749},{"color":1,"quota":3272},{"color":2,"quota":2300},{"color":4,"quota":24},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":1949}],"satellite":[{"color":0,"quota":1486},{"color":1,"quota":1800},{"color":2,"quota":1400},{"color":3,"quota":1550},{"color":4,"quota":2264},{"color":5,"quota":1071},{"color":1,"quota":3308},{"color":2,"quota":1367},{"color":3,"quota":1472}],"telescope":[{"color":0,"quota":2200},{"color":1,"quota":3949},{"color":2,"quota":431},{"color":3,"quota":1500},{"color":4,"quota":1638},{"color":5,"quota":1155},{"color":6,"quota":1601},{"color":0,"quota":2053},{"color":3,"quota":1299}]})){const trial=trialLayouts[id]={...sandLayouts[id]};trial.capacityPlan=id==="telescope"?[{color:1,quota:3949},{color:3,quota:2799},{color:0,quota:4253},{color:4,quota:1638},{color:5,quota:1155},{color:2,quota:431},{color:6,quota:550},{color:6,quota:550},{color:6,quota:501}]:p;trial.capacityDemo=true;if(id==="telescope")trial.reserveJobs=[1,2,4,5];}
 function makeKernel(id){
  let absorbed=0;
  let recoverySerial=0,recoveryAbsorbed=-1,recoveryCount=0,recoveryUntil=-1;
- const sandLayout=sandLayouts[id]||sandLayouts.fox;
+ const trial=typeof id==="string"&&id.startsWith("trial:");if(trial){id=id.slice(6);if(!Object.hasOwn(trialLayouts,id))throw Error("Unknown capacity trial");}
+ const sandLayout=trial?trialLayouts[id]:(sandLayouts[id]||sandLayouts.fox);
  let pigmentsDirty=true;const performance={now:()=>0},postMessage=()=>{pigmentsDirty=true;};
  
 const boardStep = 0.30;
@@ -184,6 +191,34 @@ const nx=Float64Array.from({length:boardSize},(_,i)=>nodeX(i)), nz=Float64Array.
 const nearNode=new Int16Array(boardSize*8);for(let i=0;i<boardSize;i++)for(let d=0;d<8;d++){nearNode[i*8+d]=boardNode(nx[i]+neighbors[d][0]*boardStep,nz[i]+neighbors[d][1]*boardStep);}
 const diagCost=boardStep*Math.hypot(1,1);const bx16=Float64Array.from({length:16},(_,i)=>Math.sin(i/16*2*Math.PI)),bz16=Float64Array.from({length:16},(_,i)=>Math.cos(i/16*2*Math.PI));
 const turnSamples = [0, Math.PI / 6, Math.PI / 3, Math.PI / 2, Math.PI * 2 / 3, Math.PI * 5 / 6];
+ const hardTurnGround=new Int8Array(boardSize),softTurnGround=new Int8Array(boardSize);
+ let turnEpoch=0,turnMemoEpoch=-1,turnMemoRev=-1,turnOccupancy=null,turnOccupancyValid=false;
+ // Occupancy prefix is ONLY the old circumscribed empty-bucket proof:
+ // it counts every nonempty restingHeads cell including conservative stale
+ // entries. Actual material footprint still uses the original exact loop.
+ function turnGroundFree(id,x,z,soft,margin,extent){
+   if(turnMemoEpoch!==turnEpoch||turnMemoRev!==materialRevision){
+     turnMemoEpoch=turnEpoch;turnMemoRev=materialRevision;
+     hardTurnGround.fill(0);softTurnGround.fill(0);turnOccupancyValid=false;
+   }
+   const memo=soft?softTurnGround:hardTurnGround;
+   if(memo[id])return memo[id]===1;
+   // Hard-free means no contact at any sample, hence soft-free;
+   // soft-blocked necessarily means hard-blocked. Never the converse.
+   if(soft&&hardTurnGround[id]===1){memo[id]=1;return true;}
+   if(!soft&&softTurnGround[id]===-1){memo[id]=-1;return false;}
+   if(!turnOccupancyValid){
+     const stride=cellCountX+1;if(!turnOccupancy)turnOccupancy=new Uint32Array(stride*(cellCountZ+1));turnOccupancyValid=true;
+     for(let row=0;row<cellCountZ;row++){let n=0;for(let col=0;col<cellCountX;col++){
+       n+=restingHeads[row*cellCountX+col]!==-1?1:0;
+       turnOccupancy[(row+1)*stride+col+1]=turnOccupancy[row*stride+col+1]+n;
+     }}
+   }
+   const stride=cellCountX+1,left=Math.max(0,cellX(x-extent)),top=Math.max(0,cellZ(z-extent)),right=Math.min(cellCountX-1,cellX(x+extent)),bottom=Math.min(cellCountZ-1,cellZ(z+extent));
+   const empty=right<left||bottom<top||turnOccupancy[(bottom+1)*stride+right+1]-turnOccupancy[top*stride+right+1]-turnOccupancy[(bottom+1)*stride+left]+turnOccupancy[top*stride+left]===0;
+   const good=empty||!turnSamples.some(yaw=>groundBlocked(x,z,yaw,margin,soft));
+   memo[id]=good?1:-1;return good;
+ }
 
 function canTurn(x, z, from, to, color, margin = 0.008) {
   const sweep = angleDelta(from, to);
@@ -227,21 +262,19 @@ function chooseStation(pose, color, avoided, preferred=null) {
   // spatial bucket is empty and no body passes its existing broad
   // overlap cutoff, all turn samples necessarily return false.
   const turnMargin=.017,turnExtent=Math.hypot(rig.halfWidth*stage.robotScale,rig.halfLength*stage.robotScale)+groundPadding+turnMargin+1e-8;
-  function emptyTurnSpace(x,z){
-    if(!insideDriveArea(x,z))return false;
+  function clearTurnBodies(x,z){
+    // Identical broad cutoff and SAT checks from blocked(). The chassis
+    // exclusion is current controller-specific, never shared or memoized.
     const limit=1.75+turnMargin;
-    for(const j of leavingBodies)if(j!==exitingSelf&&Math.hypot(j.x-x,j.z-z)<=limit)return false;
-    for(const other of vehicles)if(other!==driving){const p=other.pose;if(Math.hypot(p.x-x,p.z-z)<=limit)return false;}
-    const r=Math.min(cellCountX-1,cellX(x+turnExtent)),bottom=Math.min(cellCountZ-1,cellZ(z+turnExtent)),left=Math.max(0,cellX(x-turnExtent));
-    for(let row=Math.max(0,cellZ(z-turnExtent));row<=bottom;row++)for(let col=left;col<=r;col++)
-      if(restingHeads[row*cellCountX+col]!==-1)return false;
+    for(const j of leavingBodies)if(j!==exitingSelf&&Math.hypot(j.x-x,j.z-z)<=limit&&turnSamples.some(yaw=>vehicleOverlap(x,z,yaw,j,turnMargin)))return false;
+    for(const other of vehicles)if(other!==driving){const p=other.pose;if(Math.hypot(p.x-x,p.z-z)<=limit&&turnSamples.some(yaw=>vehicleOverlap(x,z,yaw,p,turnMargin)))return false;}
     return true;
   }
   function isFree(id) {
     if (id < 0) return false;
     if (!free[id]) {
-      const x = nx[id], z = nz[id];
-      free[id] = density[id] > (driving?.softClear?4:0) || (!emptyTurnSpace(x,z)&&turnSamples.some(yaw => blocked(x,z,yaw,turnMargin,color))) ? -1 : 1;
+      const x = nx[id], z = nz[id],soft=exitingSelf?!!exitingSelf.softExit:!!driving?.softClear;
+      free[id] = density[id] > (driving?.softClear?4:0) || !insideDriveArea(x,z) || !turnGroundFree(id,x,z,soft,turnMargin,turnExtent) || !clearTurnBodies(x,z) ? -1 : 1;
     }
     return free[id] === 1;
   }
@@ -272,7 +305,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
     queue.push(id);
   }
   queue.sort((a, b) => distance[a] - distance[b]);
-  if(!queue.length)return { trapped:true };
+  if(!queue.length){driving?.saveRefineGrid?.(pose,queue,predecessor,distance);return { trapped:true };}
   // Eight-connected flood. Distance is tracked along the routed path, so a
   // patch across an occupied strip cannot beat one beside the wheels.
   for (let i = 0; i < queue.length; i++) {
@@ -381,7 +414,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
     }
     if (best) break;
   }
-  if (!best) return null;
+  if (!best){driving?.saveRefineGrid?.(pose,queue,predecessor,distance);return null;}
   const raw = [];
   for (let id = best.id; id >= 0; id = predecessor[id]) raw.push({ x: nx[id], z: nz[id] });
   raw.reverse();
@@ -458,10 +491,12 @@ function findKinematicEgress(pose,color,avoided=[]){
   return null;
 }
 
-let lastAcceptedGlobal=0;const rig = sandVacuumRig;
+let r7QuotaTick=-1,r7Quota=0;let lastAcceptedGlobal=0;const rig = sandVacuumRig;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function makeVacuumController(color, id, x, z, yaw) {
+  const capacityJob=capacityPlan?yard.jobs[id]:null;
+  const capacityAvailable=()=>capacityJob?capacityJob.quota-capacityJob.accepted-capacityJob.reservedIDs.size:Infinity;
   const pose = {
     x, z, yaw, color, flow: 0, leftRoll: 0, rightRoll: 0,
     headAngle: 0, headReach: 1.25, swivel: 0, pitch: rig.mouthPitch, height: rig.mouthHeight + 0.05,
@@ -486,7 +521,7 @@ function makeVacuumController(color, id, x, z, yaw) {
   // Same-color jobs share the real amount of sand left, not a fictional capacity.
   let launched = false;
   let pickupCredit = 0;
-  let station = null;
+  let station = null;let terminal=null,refineKey=null,refineJob=null,clusterKey=null,failedGrid=null;
   let working = false;
   let workYaw = yaw;let workS=Math.sin(yaw),workC=Math.cos(yaw);
   let speed = 0;
@@ -536,15 +571,18 @@ function makeVacuumController(color, id, x, z, yaw) {
     get launched() { return launched; },
     get softClear() { return softClear; },
     get accessRecovery(){return tick<accessRecoveryUntil||tick<recoveryUntil;},
-    get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey||softPending!==null); },
+    saveRefineGrid(origin,queue,predecessor,distance){if(stencil&&stock[color]>0&&stock[color]<=256&&yard.slots.every(Boolean))failedGrid={key:trafficKey(controller),x:origin.x,z:origin.z,yaw:origin.yaw,queue,predecessor,distance};},
+    get pendingTerminalSearch(){return !!refineJob||clusterReady();},get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey||softPending!==null); },
     get remaining() { return stock[color]; },
-    get finished() { return stock[color] === 0 && flights.length === 0 && speed < 0.018
+    get capacityAvailable(){return capacityAvailable();},
+    get finished() { return (capacityJob?capacityJob.accepted===capacityJob.quota&&capacityJob.reservedIDs.size===0:stock[color]===0) && flights.length === 0 && speed < 0.018
       && !retreat && recovery.length === 0 && Math.abs(steer) < 0.018
       && Object.values(servo).every(value => Math.abs(value) < 0.018); },
     get pickupCredit() { return pickupCredit; },
     launch() { launched = true;lastAcceptedGlobal=tick; },
-    takeGrain() { alternateBudget=3;stock[color]--; pickupCredit--; dry = 0;if(!cleanupLocal)escapeBudget=3; },
-    acceptGrain(x,z) {
+    takeGrain(grainId) { if(capacityJob){if(capacityAvailable()<=0||capacityJob.reservedIDs.has(grainId)||capacityJob.acceptedIDs.has(grainId))throw Error("bad reservation");capacityJob.reservedIDs.add(grainId);capGraph.adjust(grainId,-1);}alternateBudget=3;stock[color]--; pickupCredit--; dry = 0;if(!cleanupLocal)escapeBudget=3; },
+    acceptGrain(x,z,grainId) {
+      if(capacityJob){if(!capacityJob.reservedIDs.delete(grainId)||capacityJob.acceptedIDs.has(grainId))throw Error("bad acceptance");capacityJob.acceptedIDs.add(grainId);capacityJob.accepted++;if(capacityJob.accepted>capacityJob.quota)throw Error("over quota");}
       localCaptureTick=tick;lastAcceptedGlobal=tick;
       if(!cleanupLocal)return;
       dry=0;escapeBudget=3;localBudget=2;lastActualPickup=tick;
@@ -560,6 +598,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       if(cleanupLocal&&pressure>=.19)exposure.set(id,tick);
     },
     changeCount(delta,returnedId=-1) {
+      if(capacityJob&&delta>0){if(!capacityJob.reservedIDs.delete(returnedId))throw Error("bad reservation return");capGraph.adjust(returnedId,1);working=false;station=null;planIn=0;pose.waiting=false;}
       if(cleanupLocal&&returnedId>=0)exposure.set(returnedId,tick-18);
       if (stock[color] === 0 && delta > 0) {
         working = false;
@@ -970,7 +1009,173 @@ function makeVacuumController(color, id, x, z, yaw) {
     if(softClear||stock[color]>128||stock[color]===0)return;const key=trafficKey(controller);
     if(softAttempt!==key)softPending={key,due:tick+135};
   }
-  function park(reason='no-accessible-station'){
+function allParkedForCluster(){return vehicles.filter(v=>v.launched&&!v.finished).every(v=>v.pose.waiting&&!v.flights.length);}
+function clusterReady(){
+ if(refineJob||!stencil||stock[color]<1||stock[color]>256||flights.length||!yard.slots.every(Boolean)||tick-lastAcceptedGlobal<270||!pose.waiting||!allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)return false;
+ const key=trafficKey(controller),g=failedGrid;if(stock[color]<=16&&refineKey!==key)return false;if(key===clusterKey||!g||g.key!==key||Math.hypot(g.x-pose.x,g.z-pose.z)>.002||Math.abs(angleDelta(g.yaw,pose.yaw))>.003)return false;
+ return true;
+}
+function startClusterTerminal(reason){if(!clusterReady())return false;const key=trafficKey(controller),g=failedGrid;
+ clusterKey=key;const capture=p=>[p,p.x,p.z,p.yaw];const job={key,reason,origin:capture(pose),peers:vehicles.filter(v=>v!==controller).map(v=>capture(v.pose)),exits:[...leavingBodies].map(capture),cluster:true,grid:g};job.gen=clusterSteps(job);refineJob=job;return true;
+}
+function startPassiveTerminal(reason){
+ if(refineJob||!stencil||stock[color]<1||stock[color]>16||flights.length||!yard.slots.every(Boolean)||tick-lastAcceptedGlobal<270)return;
+ const key=trafficKey(controller);if(key===refineKey)return;refineKey=key;
+ const capture=p=>[p,p.x,p.z,p.yaw],near=(p)=>Math.hypot(p.x-pose.x,p.z-pose.z)<4.8;
+ const job={key,reason,origin:capture(pose),peers:vehicles.filter(v=>v!==controller&&near(v.pose)).map(v=>capture(v.pose)),exits:[...leavingBodies].filter(near).map(capture)};
+ job.gen=refineSteps(job);refineJob=job;
+}
+function advanceRefine(){
+ if(!refineJob)return false;const j=refineJob;
+ const moved=([p,x,z,yaw])=>Math.hypot(p.x-x,p.z-z)>.002||Math.abs(angleDelta(p.yaw,yaw))>.003;
+ const key=trafficKey(controller),wake=controller.needsWake&&tick>=wakeAt&&(!softPending||key!==softPending.key||stock[color]===0||(tick>=softPending.due&&tick-lastAcceptedGlobal>=225));
+ if(j.cluster&&(!allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)||!pose.waiting||wake||key!==j.key||tick-lastAcceptedGlobal<270||stock[color]===0||!yard.slots.every(Boolean)||moved(j.origin)||j.peers.some(moved)||j.exits.some(moved)||j.sand?.some(([g,x,z])=>status[g/4]!==0||Math.hypot(position[g]-x,position[g+2]-z)>.001)){
+  refineJob=null;return false;}
+ if(r7QuotaTick!==tick){r7QuotaTick=tick;r7Quota=48;}const old=softClear;softClear=false;
+ while(r7Quota>0){r7Quota--;const st=j.gen.next();if(!st.done)continue;refineJob=null;if(!st.value){softClear=old;if(!j.cluster)startClusterTerminal(j.reason);}return true;}softClear=old;return true;
+}
+function* refineSteps(job){
+ 
+ const ps=[];let cx=0,cz=0;for(let i=0;i<count;i++)if(status[i]===0&&grain[i*3+1]===color){const p=i*4;ps.push(p);cx+=position[p];cz+=position[p+2];}
+ if(ps.length!==stock[color]||!ps.length){return false;}job.sand=ps.map(g=>[g,position[g],position[g+2]]);cx/=ps.length;cz/=ps.length;
+ if(ps.some(p=>Math.hypot(position[p]-cx,position[p+2]-cz)>.34)||blocked(pose.x,pose.z,pose.yaw,.008,color)){return false;}
+ const samples=[], ss=stage.robotScale,hy=(rig.mouthHeight-.008)*ss;
+ const tor=function*(x,z,a,b){const d=angleDelta(a,b),n=Math.max(1,Math.ceil(Math.abs(d)/.045));for(let j=1;j<=n;j++){if(!(j%4))yield;if(blocked(x,z,a+d*j/n,.008,color))return false;}return true;};
+ for(let a=0;a<64;a++){if(!(a%4))yield;const dir=a*Math.PI/32,si=Math.sin(dir),co=Math.cos(dir);
+ for(const rad of [.9,1,1.10,1.2,1.32,1.44,1.56,1.7]){const x=cx-rad*si,z=cz-rad*co,dx=x-pose.x,dz=z-pose.z,d=Math.hypot(dx,dz);if(d>2.65)continue;
+ const heading=d>.005?Math.atan2(dx,dz):pose.yaw;const rota=Math.abs(angleDelta(pose.yaw,heading));
+ for(const yawOff of [0,.16,-.16,.32,-.32]){const yaw=dir+yawOff;
+ const routeCost=d+.24*(rota+Math.abs(angleDelta(heading,yaw)));
+ 
+ samples.push({x,z,dir,si,co,rad,yaw,d,heading,routeCost});}}}
+ samples.sort((a,b)=>a.routeCost-b.routeCost);
+ let best=null,legal=0;const rout=new Map();
+ for(const p of samples){const{x,z,dir,si,co,rad,yaw,d,heading,routeCost}=p;
+ if(best&&routeCost>=best.cost)break;yield;if(blocked(x,z,yaw,.013,color))continue;
+ const rk=x+':'+z;let clear=rout.get(rk);if(clear===undefined){clear=yield* tor(pose.x,pose.z,pose.yaw,heading);
+ const n=Math.max(1,Math.ceil(d/.035));if(clear){
+ for(let j=1;j<=n;j++){if(!(j%4))yield;if(blocked(pose.x+(x-pose.x)*j/n,pose.z+(z-pose.z)*j/n,heading,.012,color)){clear=false;break;}}}rout.set(rk,clear);}if(!clear||!(yield* tor(x,z,heading,yaw)))continue;
+ legal++;
+ for(const off of [0,.12,-.12,.24,-.24,.34,-.34])for(const forward of [-.24,-.12,0,.12,.24]){
+ yield;const mx=cx+si*forward+co*off,mz=cz+co*forward-si*off,arm=Math.atan2(mx-x,mz-z),headAngle=angleDelta(yaw,arm),headReach=Math.hypot(mx-x,mz-z)/ss;
+ if(Math.abs(headAngle)>1.17||headReach<.81||headReach>rig.reachMax)continue;
+ if(!visible(x,z,mx,mz,color)||!ps.every(g=>materialRay(mx,mz,position[g],position[g+2],color)))continue;
+ for(const swivel of [0,.28,-.28,.54,-.54]){const ha=arm+swivel,hs=Math.sin(ha),hc=Math.cos(ha);let min=Infinity;
+ for(const g of ps){const xx=position[g]-mx,zz=position[g+2]-mz,l=(hy-position[g+1])/Math.tan(rig.mouthPitch),ac=xx*hc-zz*hs,dep=xx*hs+zz*hc;
+ const power=1.18*smooth(1-Math.hypot(ac/.58,(dep-l)/.54));min=Math.min(min,power);}
+ if(min<.48)continue;const cost=routeCost+.22*(1.18-min)+.025*Math.abs(swivel);if(!best||cost<best.cost)best={x,z,yaw,heading,headAngle,headReach,swivel,cost,min};
+ }}}
+ if(!best)return false;
+ const b=best;
+ const len=Math.hypot(b.x-pose.x,b.z-pose.z),n=Math.max(1,Math.ceil(len/.035));if(!(yield* tor(pose.x,pose.z,pose.yaw,b.heading))||!(yield* tor(b.x,b.z,b.heading,b.yaw)))return false;
+ for(let j=0;j<=n;j++){if(!(j%4))yield;if(blocked(pose.x+(b.x-pose.x)*j/n,pose.z+(b.z-pose.z)*j/n,b.heading,.012,color))return false;}
+ const aa=b.yaw+b.headAngle,mx=b.x+Math.sin(aa)*b.headReach*ss,mz=b.z+Math.cos(aa)*b.headReach*ss;if(blocked(b.x,b.z,b.yaw,.013,color)||!visible(b.x,b.z,mx,mz,color)||!ps.every(g=>status[g/4]===0&&materialRay(mx,mz,position[g],position[g+2],color)))return false;
+ terminal={...b,birth:tick,age:0,n:stock[color]};pose.waiting=false;delete pose.waitReason;working=false;station=null;retreat=0;speed=steer=0;recoverySpeed=0;recovery.splice(0,recovery.length,{x:pose.x,z:pose.z,yaw:b.heading},{x:b.x,z:b.z,yaw:b.heading},{x:b.x,z:b.z,yaw:b.yaw});pose.flow=0;return true;
+}
+
+function* clusterSteps(job){
+ // Work only with actual present grains and already computed reachable grid.
+ // Candidate grains are grouped by fine material cells; every committed
+ // head position must witness a multi-grain group under existing rays/power.
+ const ps=[],centers=new Map(),ss=stage.robotScale,hy=(rig.mouthHeight-.008)*ss;
+ for(let id=0;id<count;id++){if(!(id%256))yield;if(status[id]!==0||grain[id*3+1]!==color)continue;
+  const g=id*4,x=position[g],z=position[g+2];ps.push(g);const key=Math.round(x/.14)+':'+Math.round(z/.14);
+  if(!centers.has(key))centers.set(key,{g,x,z});
+ }
+ if(ps.length!==stock[color]||!ps.length||ps.length>256)return false;
+ job.sand=ps.map(g=>[g,position[g],position[g+2]]);
+ const {predecessor:pred,distance:dist}=job.grid;
+ const inReach=(x,z)=>{const a=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const n=boardNode(x+dx*boardStep,z+dz*boardStep);if(n>=0&&pred[n]!==-2&&!a.includes(n)&&Math.hypot(nx[n]-x,nz[n]-z)<.75)a.push(n);}a.sort((u,v)=>dist[u]+Math.hypot(nx[u]-x,nz[u]-z)-dist[v]-Math.hypot(nx[v]-x,nz[v]-z));return a;};
+ const tor=function*(x,z,a,b){const d=angleDelta(a,b),n=Math.max(1,Math.ceil(Math.abs(d)/.045));for(let j=1;j<=n;j++){if(!(j%4))yield;if(blocked(x,z,a+d*j/n,.008,color))return false;}return true;};
+ const seg=function*(ax,az,bx,bz){const d=Math.hypot(ax-bx,az-bz),h=Math.atan2(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.035));for(let j=1;j<=n;j++){if(!(j%4))yield;if(blocked(ax+(bx-ax)*j/n,az+(bz-az)*j/n,h,.008,color))return null;}return h;};
+ // Cheap component-local upper bounds before expensive orientation/ray
+ // tests. Retain distinct actual reachable positions, rather than a full
+ // board census or duplicated flood. Fine samples include non-grid centers.
+ const candidates=new Map();
+ for(const target of centers.values()){
+  let density=0;for(const g of ps)if(Math.hypot(position[g]-target.x,position[g+2]-target.z)<.55)density++;
+  for(let k=0;k<32;k++){
+   yield;const a=k*Math.PI/16,si=Math.sin(a),co=Math.cos(a);
+   for(const radius of [.9,1.05,1.2,1.35,1.5,1.65,1.8,1.95]){
+    const x=target.x-si*radius,z=target.z-co*radius,near=inReach(x,z),direct=Math.hypot(x-pose.x,z-pose.z)<=2.65;
+    if(!near.length&&!direct)continue;
+    const journey=Math.min(direct?Math.hypot(x-pose.x,z-pose.z):Infinity,near.length?dist[near[0]]+Math.hypot(nx[near[0]]-x,nz[near[0]]-z):Infinity);
+    if(journey>19)continue;
+    const estimate=density/(1+.14*journey),key=Math.round(x/.09)+':'+Math.round(z/.09)+':'+Math.round(a/.28);
+    const old=candidates.get(key);if(!old||estimate>old.estimate)candidates.set(key,{x,z,a,si,co,target,near,direct,journey,estimate});
+   }
+  }
+ }
+ yield;const sorted=[...candidates.values()].sort((a,b)=>b.estimate-a.estimate||a.journey-b.journey),shortlist=[];
+ // Bound long idle work. Examine only distinct body/approach neighborhoods;
+ // directly verify group rays and route for each promising terminal.
+ let scanned=0;for(const c of sorted){if(!(scanned++%16))yield;if(shortlist.every(a=>Math.hypot(a.x-c.x,a.z-c.z)>.16||Math.abs(angleDelta(a.a,c.a))>.40))shortlist.push(c);if(shortlist.length>=120)break;}
+ let best=null,considered=0;
+ function* checkedMoves(c,yaw){
+  const anchors=c.direct?[-1,...c.near]:c.near;
+  for(const n of anchors.slice(0,6)){
+   const raw=[];for(let i=n;i>=0;i=pred[i])raw.push({x:nx[i],z:nz[i]});raw.reverse();raw.push({x:c.x,z:c.z});let x=pose.x,z=pose.z,a=pose.yaw,len=0,ok=true;const moves=[];
+   for(let i=0;i<raw.length;){let found=false;for(let e=raw.length-1;e>=i;e--){const q=raw[e],h=yield* seg(x,z,q.x,q.z);if(h===null||!(yield* tor(x,z,a,h)))continue;if(e===raw.length-1&&!(yield* tor(q.x,q.z,h,yaw)))continue;
+    moves.push({x,z,yaw:h},{x:q.x,z:q.z,yaw:h});len+=Math.hypot(q.x-x,q.z-z);x=q.x;z=q.z;a=h;i=e+1;found=true;break;}
+    if(!found){ok=false;break;}}
+   if(ok&&moves.length){moves.push({x:c.x,z:c.z,yaw});return {moves,len};}
+  }return null;
+ }
+ for(const c of shortlist){
+  if(considered++>=120)break;
+  // Try fixed mouth configurations at material representatives in the
+  // same local component. Favor exact full group over mere path distance.
+  const{target,x,z,a,si,co}=c;let aim=null;
+  for(const lateral of [0,.12,-.12,.24,-.24])for(const forward of [-.24,-.12,0,.12]){
+   yield;const mx=target.x+si*forward+co*lateral,mz=target.z+co*forward-si*lateral,arm=Math.atan2(mx-x,mz-z),headReach=Math.hypot(mx-x,mz-z)/ss;
+   if(headReach<.81||headReach>rig.reachMax||!visible(x,z,mx,mz,color))continue;
+   const rays=[];let n=0;
+   for(const g of ps){if(Math.hypot(position[g]-mx,position[g+2]-mz)>.8)continue;if(!(n++%4))yield;if(materialRay(mx,mz,position[g],position[g+2],color))rays.push(g);}
+   if(!rays.length)continue;
+   for(const swivel of [0,.28,-.28,.54,-.54]){
+    yield;const h=arm+swivel,hs=Math.sin(h),hc=Math.cos(h),group=[];let power=0;
+    for(const g of rays){const xx=position[g]-mx,zz=position[g+2]-mz,l=(hy-position[g+1])/Math.tan(rig.mouthPitch),ac=xx*hc-zz*hs,dep=xx*hs+zz*hc;
+     const pp=1.18*smooth(1-Math.hypot(ac/.58,(dep-l)/.54));if(pp>=.48){group.push(g);power+=pp;}}
+    if(group.length&&(!aim||group.length>aim.group.length||group.length===aim.group.length&&power>aim.power))aim={mx,mz,arm,headReach,swivel,group,power};
+   }
+  }
+  if(!aim)continue;
+  const estimate=aim.group.length/(1+.14*c.journey);
+  if(best&&estimate<best.rank*.88)continue;
+  for(const off of [0,.32,-.32,.64,-.64]){
+   yield;const yaw=a+off,headAngle=angleDelta(yaw,aim.arm);if(Math.abs(headAngle)>1.17||blocked(x,z,yaw,.013,color))continue;
+   const route=yield* checkedMoves(c,yaw);if(!route)continue;
+   const rank=aim.group.length/(1+.14*route.len+.08*Math.abs(angleDelta(pose.yaw,yaw)));
+   if(!best||rank>best.rank)best={x,z,yaw,headAngle,headReach:aim.headReach,swivel:aim.swivel,group:aim.group,mx:aim.mx,mz:aim.mz,rank,...route};
+  }
+  if(best&&considered>=32&&best.group.length>=Math.min(32,ps.length))break;
+ }
+ if(!best)return false;
+ // Revalidate complete physical route and fixed group against current state.
+ const b=best;let x=pose.x,z=pose.z,yaw=pose.yaw;
+ for(const q of b.moves){
+  if(Math.hypot(q.x-x,q.z-z)>.001){if((yield* seg(x,z,q.x,q.z))===null)return false;}else if(!(yield* tor(x,z,yaw,q.yaw)))return false;
+  x=q.x;z=q.z;yaw=q.yaw;
+ }
+ if(blocked(b.x,b.z,b.yaw,.013,color)||!visible(b.x,b.z,b.mx,b.mz,color))return false;
+ for(const g of b.group){yield;if(status[g/4]!==0||!materialRay(b.mx,b.mz,position[g],position[g+2],color))return false;}
+ terminal={...b,birth:tick,age:0,n:stock[color]};pose.waiting=false;delete pose.waitReason;working=false;station=null;retreat=0;speed=steer=0;recoverySpeed=0;recovery.splice(0,recovery.length,...b.moves);pose.flow=0;
+ return true;
+}
+
+function tickTerminal(){
+ if(!terminal)return false;
+ if(!stock[color]){terminal=null;return false;}
+ if(recovery.length){retrace();pose.flow=0;updateMouth();return true;}
+ const b=terminal;
+ if(Math.hypot(pose.x-b.x,pose.z-b.z)>.02||Math.abs(angleDelta(pose.yaw,b.yaw))>.03||b.age++>220){terminal=null;working=false;station=null;planIn=0;pose.flow=0;return false;}
+ goal.headAngle=b.headAngle;goal.headReach=b.headReach;goal.swivel=b.swivel;goal.height=rig.mouthHeight-.008;
+ for(const [joint,stiffness,damping,maximum] of joints){servo[joint]=clamp(servo[joint]+(stiffness*(goal[joint]-pose[joint])-damping*servo[joint])*timeStep,-maximum,maximum);pose[joint]+=servo[joint]*timeStep;}
+ updateMouth();if(tick-localCaptureTick>=54)accessRecoveryUntil=tick+135;
+ pose.flow=Math.min(1,pose.flow+4*timeStep);pickupCredit=Math.min(8,pickupCredit+710*timeStep);return true;
+}
+  function park(reason='no-accessible-station'){parkRaw(reason);startPassiveTerminal(reason);}
+  function parkRaw(reason){
     pose.waiting=true;pose.waitReason=reason;waitKey=trafficKey(controller);wakeAt=tick+90;pose.flow=0;speed=steer=retreat=0;
     working=false;hasTarget=false;station=null;recovery.length=0;waypoint=null;stalled=noProgress=0;
     localHold=0;planIn=.38;for(const key of Object.keys(servo))servo[key]=0;
@@ -1121,6 +1326,15 @@ function makeVacuumController(color, id, x, z, yaw) {
     if (!launched) return;
     trafficRetry -= timeStep;
     if (controller.finished) return;
+    if(capacityJob&&capacityAvailable()===0){
+      working=false;station=null;terminal=null;refineJob=null;softPending=null;retreat=0;recovery.length=0;localHold=0;pose.waiting=false;delete pose.waitReason;pose.flow=0;
+      drive(pose.yaw,0);
+      if(!flights.length){goal.headAngle=0;goal.swivel=0;goal.headReach=1.25;goal.height=rig.mouthHeight+.05;}
+      for(const [joint,k,d,max] of joints){servo[joint]=clamp(servo[joint]+(k*(goal[joint]-pose[joint])-d*servo[joint])*timeStep,-max,max);pose[joint]+=servo[joint]*timeStep;}
+      updateMouth();return;
+    }
+    if(clusterReady())startClusterTerminal(pose.waitReason);
+    if(advanceRefine())return;
     if(pose.waiting){
       if(!controller.needsWake||tick<wakeAt)return;
       if(softPending!==null){const key=trafficKey(controller);
@@ -1130,7 +1344,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       }
       pose.waiting=false;delete pose.waitReason;planIn=0;escapeBudget=3;localBudget=2;
     }
-    const suction=(working&&(cleanupLocal?hasTarget:Number.isFinite(nearest)))||localHold>0;
+    if(tickTerminal())return;const suction=(working&&(cleanupLocal?hasTarget:Number.isFinite(nearest)))||localHold>0;
     pose.flow=suction?Math.min(1,pose.flow+4*timeStep):0;
     pickupCredit = Math.min(8, pickupCredit + 710 * timeStep);
     localHold -= timeStep;
@@ -1621,8 +1835,149 @@ const edgeByColumn = new Float32Array(cellCountX);
 const maxCreep = 0.067;
 const groundPadding = maxCreep + 0.061;
 const vehicles = [];
-const yard = createSandYard(bandCount,stage.dockZ);
- if(stencil && stencil.finishSets){
+const capacityPlan=sandLayout.capacityPlan??null;
+ if(capacityPlan){
+   if(!sandLayout.capacityDemo&&(!stencil?.finishSets||stencil.criticalGate!==undefined))throw Error('R9 prototype needs explicit fixture chart; criticalGate unsupported');
+   if(!capacityPlan.length||capacityPlan.length%3!==0)throw Error('capacity rack count must be a positive multiple of three');
+   if(capacityPlan.length>total)throw Error('capacity rack cannot exceed grain count');
+   const quotas=Array(bandCount).fill(0),columnSizes=[0,0,0];
+   for(const [id,p] of capacityPlan.entries()){
+      if(!Number.isInteger(p.color)||p.color<0||p.color>=bandCount||!Number.isInteger(p.quota)||p.quota<=0||!Number.isInteger(p.col??id%3)||(p.col??id%3)<0||(p.col??id%3)>2)throw Error('invalid capacity plan');
+      quotas[p.color]+=p.quota;
+      columnSizes[p.col??id%3]++;
+   }
+   if(!quotas.every((n,i)=>n===initialColorCounts[i]))throw Error('capacity sums mismatch');
+   if(columnSizes.some(n=>n!==capacityPlan.length/3))throw Error('capacity rack needs equal three columns');
+ }
+ // Grain components and current grounded mass (updated only at genuine lift/return).
+ const capGraph=capacityPlan?(()=>{
+   const labels=new Int32Array(samples.length).fill(-1),nodes=[],grainNode=new Int32Array(total);
+   for(let i=0;i<samples.length;i++){
+     if(labels[i]>=0)continue;const color=samples[i],id=nodes.length,queue=[i],node={color,n:0,edge:false,adj:new Set()};
+     nodes.push(node);labels[i]=id;
+     for(let q=0;q<queue.length;q++){
+       const j=queue[q],x=j%stencil.width,z=(j/stencil.width)|0;
+       if(x===0||z===0||x===stencil.width-1||z===stencil.height-1)node.edge=true;
+       if(color<bandCount){node.n++;grainNode[ownerCell[j]]=id;}
+       for(const k of [x>0?j-1:-1,x<stencil.width-1?j+1:-1,z>0?j-stencil.width:-1,z<stencil.height-1?j+stencil.width:-1]){
+         if(k<0)continue;
+         if(labels[k]>=0){if(labels[k]!==id){node.adj.add(labels[k]);nodes[labels[k]].adj.add(id);}continue;}
+         if(samples[k]===color){labels[k]=id;queue.push(k);}
+       }
+     }
+   }
+   for(const node of nodes)node.adj=Array.from(node.adj);
+   const counts=Int32Array.from(nodes,p=>p.n);
+   return {nodes,counts,grainNode,adjust(id,delta){counts[grainNode[id]]+=delta;if(counts[grainNode[id]]<0)throw Error('component negative');}};
+ })():null;
+ const yard = createSandYard(bandCount,stage.dockZ,capacityPlan);
+ if(capacityPlan){
+   const select0=yard.select,snapshot0=yard.snapshot;
+   // Three FIFO prefixes plus at most five occupied job IDs; no bit mask over jobs.
+   // Color mask is only the existing small palette. Explicit stack bounds CPU and
+   // avoids native recursion limits even for many hidden queue rows.
+   const cols=[0,1,2].map(c=>yard.jobs.filter(j=>j.col===c));
+   const colIndex=new Map(cols.flatMap(c=>c.map((j,i)=>[j.id,i])));
+   const required=sandLayout.reserveJobs||[];
+   if(required.some(id=>!yard.jobs[id]))throw Error('invalid required lease ID');
+   let guardKey='',guardMemo=new Map();
+   const guardStats={searches:0,visited:0,maxVisited:0,budgetExhaustions:0,uncertainReady:0,uncertainDenied:0};
+   function dispatchStatus(j){
+      if(!j||j.phase!=='queue'||cols[j.col].find(o=>o.phase==='queue')!==j)return 'queue';
+      const used=yard.slots.filter(Boolean).length;if(used===yard.slots.length)return 'full';
+      const key=materialRevision+':'+yard.jobs.map(o=>[o.phase,o.slot,o.accepted,o.reservedIDs.size].join('/')).join(',');
+      if(key!==guardKey){guardKey=key;guardMemo.clear();}
+      if(guardMemo.has(j.id))return guardMemo.get(j.id);
+      const needed=yard.jobs.map(o=>o.quota-o.accepted-o.reservedIDs.size);
+      const prefix=cols.map(c=>c.filter(o=>o.phase!=='queue').length);
+      const active=yard.jobs.filter(o=>o.phase!=='queue'&&o.accepted<o.quota).map(o=>o.id);
+      if(active.length>yard.slots.length)throw Error('too many real active capacity jobs');
+      const base=Array(bandCount).fill(0);
+      for(const [i,n] of capGraph.nodes.entries())if(n.color<bandCount)base[n.color]+=capGraph.counts[i];
+      const sums=cols.map(c=>{const out=[Array(bandCount).fill(0)];for(const o of c){const row=out.at(-1).slice();row[o.color]+=needed[o.id];out.push(row);}return out;});
+      function reserveAllows(pref,id,occupied){
+        const pending=required.filter(i=>pref[yard.jobs[i].col]<=colIndex.get(i));
+        return !(pending.length&&occupied+pending.length>=yard.slots.length&&!pending.includes(id));
+      }
+      if(!reserveAllows(prefix,j.id,used)){guardMemo.set(j.id,'enclosed');return 'enclosed';}
+      const searchMemo=new Map(),memoReach=new Map(),budget=2048;let visited=0;
+      function reachable(mask){
+        if(memoReach.has(mask))return memoReach.get(mask);
+        const ns=capGraph.nodes,counts=capGraph.counts,seen=new Uint8Array(ns.length),q=[],mass=Array(bandCount).fill(0);
+        const open=i=>counts[i]===0||ns[i].color>=bandCount||(mask&1<<ns[i].color);
+        for(let i=0;i<ns.length;i++)if(ns[i].edge&&open(i)){q.push(i);seen[i]=1;}
+        for(let k=0;k<q.length;k++){const i=q[k],c=ns[i].color;if(c<bandCount)mass[c]+=counts[i];for(const v of ns[i].adj)if(!seen[v]&&open(v)){q.push(v);seen[v]=1;}}
+        memoReach.set(mask,mass);return mass;
+      }
+      function start(pref,act,id){const c=yard.jobs[id].col,pp=pref.slice();pp[c]++;return {pref:pp,act:[...act,id].sort((a,b)=>a-b)};}
+      function stateMass(pref,act){
+        let ac=0,opening=0;const removed=base.map((_,c)=>sums[0][pref[0]][c]+sums[1][pref[1]][c]+sums[2][pref[2]][c]);
+        for(const id of act){const o=yard.jobs[id];ac|=1<<o.color;removed[o.color]-=needed[id];}
+        for(let c=0;c<removed.length;c++)if(removed[c]>0)opening|=1<<c;
+        const rem=base.map((n,c)=>n-removed[c]),mass=reachable(ac|opening);
+        return {rem,mass,ac};
+      }
+      const stateKey=(pref,act)=>pref.join(',')+':'+act.join(',');
+      function route(initial){
+        if(visited>=budget)return null;
+        const stack=[{...initial,children:null,next:0}];
+        while(stack.length){
+          const f=stack.at(-1),key=stateKey(f.pref,f.act);
+          if(f.children===null){
+            const cached=searchMemo.get(key);
+            if(cached!==undefined){if(cached){for(const x of stack)searchMemo.set(stateKey(x.pref,x.act),true);return true;}stack.pop();continue;}
+            if(visited>=budget)return null;visited++;
+            if(!f.act.length&&f.pref.every((n,c)=>n===cols[c].length)){for(const x of stack)searchMemo.set(stateKey(x.pref,x.act),true);return true;}
+            const {mass,rem}=stateMass(f.pref,f.act),children=[];
+            // Same deterministic finish-order and column-head order as the small
+            // reference planner; no per-level magic, no material or robot change.
+            for(const id of f.act){const o=yard.jobs[id];if(needed[id]<=Math.min(rem[o.color],mass[o.color]))children.push({pref:f.pref,act:f.act.filter(i=>i!==id)});}
+            if(f.act.length<yard.slots.length){
+              const heads=cols.map((c,i)=>c[f.pref[i]]).filter(Boolean).sort((a,b)=>a.id-b.id);
+              for(const o of heads)if(reserveAllows(f.pref,o.id,f.act.length))children.push(start(f.pref,f.act,o.id));
+            }
+            f.children=children;
+          }
+          if(f.next>=f.children.length){searchMemo.set(key,false);stack.pop();}
+          else stack.push({...f.children[f.next++],children:null,next:0});
+        }
+        return false;
+      }
+      const proposedState=start(prefix,active,j.id),proof=route(proposedState);
+      // A budget timeout is NOT evidence of an enclosed queue. If all leases
+      // would be occupied, reject only the explicit no-releasable upper bound.
+      // Otherwise retain manual choice; record uncertainty for authoring QA.
+      let result=proof===false?'enclosed':'ready';
+      if(proof===null){
+        guardStats.budgetExhaustions++;
+        const {rem,mass}=stateMass(proposedState.pref,proposedState.act);
+        if(used===yard.slots.length-1&&!proposedState.act.some(id=>needed[id]<=Math.min(rem[yard.jobs[id].color],mass[yard.jobs[id].color]))){result='enclosed';guardStats.uncertainDenied++;}
+        else guardStats.uncertainReady++;
+      }
+      if(result==='ready'&&used===yard.slots.length-1){
+        const robust=(state)=>{
+          let cMask=0;const groups=Array.from(base,()=>[]);
+          for(const id of state.act){const o=yard.jobs[id];cMask|=1<<o.color;groups[o.color].push(needed[id]);}
+          const mass=reachable(cMask),competition=groups.some(g=>g.length>1&&g.every(n=>n>0));
+          const release=groups.some((g,c)=>g.length&&(g.some(n=>n===0)||mass[c]>=g.reduce((a,b)=>a+b,0)-g.length+1));
+          return {mass,cMask,competition,release};
+        };
+        const proposed=robust(proposedState);
+        if(proposed.competition&&!proposed.release){
+          for(const o of cols.map((c,i)=>c[prefix[i]]).filter(Boolean).sort((a,b)=>a.id-b.id)){
+            if(o===j||o.color===j.color||!reserveAllows(prefix,o.id,used))continue;
+            const candidateState=start(prefix,active,o.id),candidate=robust(candidateState);
+            if(candidate.release&&candidate.mass.some((n,c)=>n>proposed.mass[c])&&route(candidateState)===true){result='capacityReserve';break;}
+          }
+        }
+      }
+      guardStats.searches++;guardStats.visited+=visited;guardStats.maxVisited=Math.max(guardStats.maxVisited,visited);
+      guardMemo.set(j.id,result);return result;
+   }
+   yard.capacityGuardStats=()=>({...guardStats});
+   yard.select=id=>dispatchStatus(yard.jobs[id])==='ready'&&select0(id);
+   yard.snapshot=()=>{const v=snapshot0();for(const p of v.poses){const j=yard.jobs[p.id];p.quota=j.quota;p.filled=j.accepted;p.reserved=j.reservedIDs.size;if(p.phase==='queue'&&p.rank===0)p.dispatchStatus=dispatchStatus(j);}return v;};
+ } else if(stencil && stencil.finishSets){
    const select0=yard.select,snapshot0=yard.snapshot,completeMask=(1<<bandCount)-1,planMemo=new Map();
    const bits=x=>{let k=0;while(x){x&=x-1;k++;}return k;};
    // A symbolic search of this exact rack: at most 3^7 valid states. It never
@@ -1712,9 +2067,12 @@ function blocked(x, z, yaw, margin = 0, color = -1) {
   for (const other of vehicles) {
     if (other !== driving && vehicleOverlap(x, z, yaw, other.pose, margin)) return true;
   }
+  return groundBlocked(x,z,yaw,margin,exitingSelf?!!exitingSelf.softExit:!!driving?.softClear);
+}
+function groundBlocked(x,z,yaw,margin,soft){
   const sin = Math.sin(yaw);
   const cos = Math.cos(yaw);
-  const soft=exitingSelf?!!exitingSelf.softExit:!!driving?.softClear;let contact=0,deep=0;
+  let contact=0,deep=0;
   const width = Math.abs(cos) * rig.halfWidth*stage.robotScale + Math.abs(sin) * rig.halfLength*stage.robotScale + groundPadding + margin;
   const depth = Math.abs(sin) * rig.halfWidth*stage.robotScale + Math.abs(cos) * rig.halfLength*stage.robotScale + groundPadding + margin;
   for (let row = Math.max(0, cellZ(z - depth)); row <= Math.min(cellCountZ - 1, cellZ(z + depth)); row++) {
@@ -1894,6 +2252,7 @@ function pickUp(vehicle) {
   for (let z = near; z >= far; z--) {
     for (let col = left; col <= right; col++) {
       for (let id = restingHeads[z * cellCountX + col]; id !== -1; id = next[id]) {
+        if(vehicle.capacityAvailable<=0)return;
         if (status[id] !== 0 || grain[id * 3 + 1] !== color) continue;
         const p = id * 4;
         const relativeX = position[p] - mouthX;
@@ -1949,7 +2308,7 @@ function pickUp(vehicle) {
         const resistance = 0.58 + 5.2 * grain[id * 3];
         if (vehicle.pickupCredit < 1 || liftCharge[id] < resistance || liftPressure <= friction) continue;
         status[id] = 1;access.sync(id);materialRevision++;
-        vehicle.takeGrain();
+        vehicle.takeGrain(id);
         flights.push({
           id, vx: canRoll ? dx / timeStep : 0, vy: seam * 0.65, vz: canRoll ? dz / timeStep : 0,
           age: 0, channel, detaching: seam > 0.25 || core > 0.42, detour: 0,
@@ -2044,12 +2403,12 @@ function flyToNozzle(vehicle) {
     const width = 0.146 + 0.066 * clamp((openingHeight + 0.12) / 0.24, 0, 1);
     if (horizontal * pitchCos - y * pitchSin <= radius - 0.016
         && Math.abs(x * cos - z * sin) < width && Math.abs(openingHeight) < 0.129) {
-      status[id] = 2;absorbed++;vehicle.acceptGrain(grainFlight.origin[0],grainFlight.origin[2]);
+      status[id] = 2;absorbed++;vehicle.acceptGrain(grainFlight.origin[0],grainFlight.origin[2],id);
       position[p + 1] = -2;
     } else if (grainFlight.age > 0.94) {
       const [x0, y0, z0] = grainFlight.origin;
       if (vehicles.every(({ pose }) => !overlapsBody(pose.x, pose.z, Math.sin(pose.yaw), Math.cos(pose.yaw),
-        x0, z0, radius + 0.016))) {
+        x0, z0, radius + 0.016))&&(!capacityPlan||Array.from(leavingBodies).every(p=>!overlapsBody(p.x,p.z,Math.sin(p.yaw),Math.cos(p.yaw),x0,z0,radius+.016)))) {
         position.set(grainFlight.origin, p);
         status[id] = 0;access.sync(id);materialRevision++;
         liftCharge[id] = 0;
@@ -2065,6 +2424,7 @@ function flyToNozzle(vehicle) {
 }
 
 function cleanStep() {
+  turnEpoch++;
   if(recoveryAbsorbed!==absorbed){recoveryAbsorbed=absorbed;recoveryCount=0;}
   if(yard.slots.every(Boolean)&&recoveryCount<2&&tick>=recoveryUntil&&tick-lastAcceptedGlobal>=270){recoveryCount++;recoverySerial++;recoveryUntil=tick+1080;}
   if (paintQueue.length) {
@@ -2075,20 +2435,20 @@ function cleanStep() {
     if (!vehicle.launched || vehicle.finished) continue;
     driving = vehicle;
     vehicle.update();
-    if (vehicle.remaining > 0 && vehicle.pose.flow > 0) pickUp(vehicle);
+    if (vehicle.remaining > 0 && vehicle.capacityAvailable>0 && vehicle.pose.flow > 0) {turnEpoch++;pickUp(vehicle);}
     flyToNozzle(vehicle);
     driving = null;
   }
 }
 
 let settling=true, paused=false, speed=1, timer=null, last=performance.now(), credit=0, acks=[];
-const hasWork=()=>settling||yard.hasWork()||(yard.slots.every(Boolean)&&(recoveryCount<2||tick<recoveryUntil))||vehicles.some(v=>v.flights.length||v.needsWake)||manual.active||manual.flights.length>0||paintQueue.length>0;
+const hasWork=()=>settling||yard.hasWork()||(yard.slots.every(Boolean)&&(recoveryCount<2||tick<recoveryUntil))||vehicles.some(v=>v.flights.length||v.needsWake||v.pendingTerminalSearch)||manual.active||manual.flights.length>0||paintQueue.length>0;
 let clearedLevel=false;
 function confirmedLevelClear(){
   // stock decreases at lift-off; only settled, absorbed grains can finish a level.
   if(!clearedLevel && total>0 && count===total && !settling && stock.every(n=>n===0)
      && !manual.flights.length && !vehicles.some(v=>v.flights.length) && !yard.slots.some(Boolean)
-     && status.every(s=>s===2))clearedLevel=true;
+     && status.every(s=>s===2) && (!capacityPlan||yard.jobs.every(j=>j.accepted===j.quota&&!j.reservedIDs.size)))clearedLevel=true;
   return clearedLevel;
 }
 function sendFrame(){
@@ -2148,12 +2508,12 @@ function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
 function advanceYard(){
   yard.advance(timeStep,!settling,j=>{
     // A previous vacuum may still be leaving this physical dock. Keep the new lease.
-    if(vehicles.some(v=>vehicleOverlap(j.x,j.z,j.yaw,v.pose,0.01)))return null;
+    if(vehicles.some(v=>vehicleOverlap(j.x,j.z,j.yaw,v.pose,0.01))||(capacityPlan&&Array.from(leavingBodies).some(o=>vehicleOverlap(j.x,j.z,j.yaw,o,0.01))))return null;
     const v=makeVacuumController(j.color,j.id,j.x,j.z,j.yaw);
     vehicles.push(v);v.launch();return v;
   },j=>{
     const v=j.controller;
-    if(!v.finished||vehicles.some(other=>other.color===v.color&&other.flights.length))return false;
+    if(!v.finished||(!capacityPlan&&vehicles.some(other=>other.color===v.color&&other.flights.length)))return false;
     vehicles.splice(vehicles.indexOf(v),1);leavingBodies.add(j);return true;
   },leaveStage);
 }
@@ -2173,8 +2533,24 @@ function advanceYard(){
   total,stage,palette:sandLayout.colors.map(c=>c.rgb),
   advance(n){for(let i=0;i<n;i++){if(settling){step();settling=count!==total||activeCount!==0;}else{tick++;cleanStep();}advanceYard();}},
   select(id){return yard.select(id);},
-  point(x,z,on,paint){if(!on){manual.active=false;return;}x=clamp(x,-11,11);z=clamp(z,-9,10);if(paint)paintQueue.push([x,z]);else Object.assign(manual,{active:true,x,z});},
-  info(){const v=yard.snapshot();return JSON.stringify({poses:v.poses,trays:v.trays,slots:v.slots,cleared:confirmedLevelClear(),count,total,visibleCount:count-absorbed,settling,tick,stock:[...stock],active:hasWork(),stage:{...stage,gridX:materialCols,gridZ:materialRows},palette:this.palette});},
+  capacityLedger(){
+    if(!capacityPlan)return null;
+    const seen=new Set(),by=Array.from(initialColorCounts,()=>({ground:0,flight:0,accepted:0}));
+    for(let i=0;i<total;i++)by[grain[i*3+1]][['ground','flight','accepted'][status[i]]]++;
+    const jobs=yard.jobs.map(j=>{
+      if(j.accepted!==j.acceptedIDs.size||j.accepted+j.reservedIDs.size>j.quota)throw Error('job capacity');
+      for(const [ids,st] of [[j.reservedIDs,1],[j.acceptedIDs,2]])for(const id of ids){if(seen.has(id)||status[id]!==st||grain[id*3+1]!==j.color)throw Error('grain owner');seen.add(id);}
+      if((j.controller?.flights.length??0)!==j.reservedIDs.size)throw Error('flight mismatch');
+      return {id:j.id,color:j.color,quota:j.quota,accepted:j.accepted,reserved:j.reservedIDs.size,phase:j.phase,slot:j.slot,exitBlocked:j.exitBlocked||0};
+    });
+    if(by.some((x,c)=>x.ground!==stock[c]||x.ground+x.flight+x.accepted!==initialColorCounts[c]||x.flight!==jobs.filter(j=>j.color===c).reduce((n,j)=>n+j.reserved,0)||x.accepted!==jobs.filter(j=>j.color===c).reduce((n,j)=>n+j.accepted,0)))throw Error('conservation');
+    if(by.reduce((n,x)=>n+x.accepted,0)!==absorbed)throw Error('absorption counter mismatch');
+    const graphCount=Array(bandCount).fill(0);for(const [i,p] of capGraph.nodes.entries())if(p.color<bandCount)graphCount[p.color]+=capGraph.counts[i];
+    if(graphCount.some((n,c)=>n!==stock[c]))throw Error('ground component count mismatch');
+    return {tick,stock:[...stock],free:yard.slots.filter(s=>!s).length,jobs,by,absorbed,admission:yard.capacityGuardStats?.()};
+  },
+  point(x,z,on,paint){if(capacityPlan){manual.active=false;paintQueue.length=0;return;}if(!on){manual.active=false;return;}x=clamp(x,-11,11);z=clamp(z,-9,10);if(paint)paintQueue.push([x,z]);else Object.assign(manual,{active:true,x,z});},
+  info(){const v=yard.snapshot();return JSON.stringify({poses:v.poses,trays:v.trays,slots:v.slots,cleared:confirmedLevelClear(),count,total,visibleCount:count-absorbed,settling,tick,stock:[...stock],active:hasWork(),stage:{...stage,gridX:materialCols,gridZ:materialRows,capacityMode:!!capacityPlan},palette:this.palette});},
   transforms(){if(pigmentsDirty){for(let id=0;id<total;id++){const k=id*16,g=id*3,seed=grain[g+2],tone=seed*19.61%1,m=stencil?0:.22*Math.pow(seed,9),u=stencil?.95+.10*tone:.76+.38*tone;for(let j=0;j<3;j++)mm[k+12+j]=pal[grain[g+1]][j]*u*(1-m)+[.95,.88,.74][j]*m;}pigmentsDirty=false;}for(let id=0;id<count;id++){if(status[id]===2)continue;const p=id*4,k=id*16;const roll=position[p+3];if(roll!==rolls[id]){rolls[id]=roll;const a=cs[id],b=sn[id],c=Math.cos(roll),s=Math.sin(roll),g=id*3,r=grain[g],ry=r*(.90+.16*grain[g+2]),rz=r*(1.03-.20*grain[g+2]);mm[k]=r*a;mm[k+1]=-b*s*ry;mm[k+2]=-b*c*rz;mm[k+4]=0;mm[k+5]=c*ry;mm[k+6]=-s*rz;mm[k+8]=r*b;mm[k+9]=a*s*ry;mm[k+10]=a*c*rz;}const bed=stencil && status[id]===0 && still[id]>=22;mm[k+3]=bed?stencilOrigins[id*2]:position[p];mm[k+7]=status[id]===2?-100:bed?grain[id*3]:position[p+1];mm[k+11]=bed?stencilOrigins[id*2+1]:position[p+2];if(bed){blendTick[id]=tick;offsetX[id]=mm[k+3]-position[p];offsetZ[id]=mm[k+11]-position[p+2];}else if(status[id]===1){const u=Math.max(0,1-(tick-blendTick[id])/9),b=u*u*(3-2*u);mm[k+3]+=offsetX[id]*b;mm[k+11]+=offsetZ[id]*b;mm[k+7]=Math.max(grain[id*3]+.0003,mm[k+7]);}}if(!absorbed)return mm.buffer;let out=0;for(let i=0;i<count;){while(i<count&&status[i]===2)i++;const start=i;while(i<count&&status[i]!==2)i++;if(i>start){pack.set(mm.subarray(start*16,i*16),out);out+=(i-start)*16;}}return pack.buffer;},
   // Unit-test inspection strictly observational; all advances and selections share gameplay methods.
   brief(){return JSON.stringify({settling,tick,total,stock:[...stock],free:yard.slots.filter(s=>!s).length,cleared:confirmedLevelClear()});}

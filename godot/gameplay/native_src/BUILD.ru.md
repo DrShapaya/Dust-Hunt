@@ -26,3 +26,7 @@ Before native build copy kernel.cpp and scatter_bridge.h, scatter_exact.h, scatt
 ## 0.2.2 production kernel
 
 The active pack recipe ends with apply_suction_navigation_022.cjs (FINAL4 suction/navigation corrections, exact BASE-OPT empty-space proof, and R6D reserve consistency). From godot/gameplay: `node pack-physics.cjs.txt native_src/compiled_artwork.json SandKernel.js`. Expected packed JS SHA-256: `BD39BD4AB92AF91652D7F733EFBCFE071287ED4A4227F3E475EDF93BB4ED930C`. Rebuild both Android ABIs using the pinned dependencies and release commands above; verify the exact packed literal once in each .so and PT_LOAD 16 KiB alignment. Native SHA-256 values are maintained in library-sha256.txt. No experimental R5/recall implementation is included.
+
+## 0.2.3: optional capacity trials
+
+Repack with the same command in the previous section. The 0.2.2 correction chain now includes the R7-Copt campaign checks and the individually gated authored trial recipes under `r9_capacity/`. Only explicitly requested trial layout IDs activate those capacities. Expected packed JS SHA-256: `4b4cf4ea9354a67c4e2d2ce4fa14013f25d32a6a0acf5ddd88eb65094e1cd920`. Both packaged Android native libraries must contain this exact packed JS. See `library-sha256.txt` for current ABI hashes. Keep credentials outside git and exclude editor API dumps from the release APK.

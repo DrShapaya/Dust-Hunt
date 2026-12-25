@@ -45,7 +45,9 @@ func _ready() -> void:
 	resized.connect(draw_hud)
 	draw_hud()
 
-func set_level(id:String) -> void:
+var trial_mode:=false
+func set_level(id:String,is_trial:bool=false) -> void:
+	trial_mode=is_trial
 	level_id=id if Store.IDS.has(id) else "fox"
 	if is_node_ready(): draw_hud()
 
@@ -60,6 +62,7 @@ func status_text() -> String:
 
 func show_dispatch_status(reason: String) -> void:
 	var messages := {
+		"capacityReserve":"Оставьте слот для доступного цвета.",
 		"full":"Нет мест. Дождись свободного слота.",
 		"duplicate":"Этот цвет уже убирают.",
 		"reserve":"Сначала выбери этот цвет в другой колонке.",
@@ -118,7 +121,7 @@ func draw_hud() -> void:
 	rect(label(speed_btn,"×3",14,tint),.48,0,.91,1)
 	tag_min_y=y+55.
 	level_tag=panel(chrome,paper,15)
-	rect(label(level_tag,str(Store.IDS.find(level_id)+1)+" уровень",13,ink),0,0,1,1)
+	rect(label(level_tag,"Испытание" if trial_mode else str(Store.IDS.find(level_id)+1)+" уровень",13,ink),0,0,1,1)
 	move_tag()
 	var badge:=panel(chrome,paper,13)
 	var bottom:=maxf(10,(screen.y-safe.end.y)*size.y/screen.y) if OS.has_feature("mobile") and screen.y>0 else 10.0

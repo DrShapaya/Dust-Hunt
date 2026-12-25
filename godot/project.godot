@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Dust Hunt"
-config/version="0.2.2"
+config/version="0.2.3"
 config/icon="res://icons/app-icon-main.png"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -35,3 +35,7 @@ environment/defaults/default_clear_color=Color(0.94, 0.90, 0.82, 1)
 
 [godotjs_ext]
 runtime/debugger/debugger_port=0
+
+[dust_hunt]
+; The workshop is entered manually. Set false to hide all trial content.
+experimental/capacity_workshop=true
