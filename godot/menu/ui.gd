@@ -158,6 +158,32 @@ func row_button(p:Node,txt:String,cb:Callable,accent:bool=false) -> Button:
 	b.custom_minimum_size.y=44
 	return b
 
+# Native CheckButton keeps keyboard, touch and accessibility semantics. Godot's
+# default hover_pressed ink and focus are white, invisible on our paper palette.
+var _switch_icons: Dictionary = {}
+
+func _switch_icon(on:bool, mirrored:bool) -> Texture2D:
+	var key:=int(theme_dark)*4+int(on)*2+int(mirrored)
+	if not _switch_icons.has(key):
+		var track:Color=teal if on else muted
+		var thumb:=Color("#29251f") if theme_dark else paper
+		var cx:=28 if on!=mirrored else 10
+		var svg:='<svg xmlns="http://www.w3.org/2000/svg" width="38" height="22" viewBox="0 0 38 22"><rect x="1" y="2" width="36" height="18" rx="9" fill="#%s"/><circle cx="%d" cy="11" r="6" fill="#%s"/></svg>' % [track.to_html(false),cx,thumb.to_html(false)]
+		var img:=Image.new()
+		img.load_svg_from_string(svg)
+		_switch_icons[key]=ImageTexture.create_from_image(img)
+	return _switch_icons[key]
+
+func _style_settings_switch(cb:CheckButton) -> void:
+	face(cb,15,ink)
+	cb.add_theme_color_override("font_hover_pressed_color",ink)
+	cb.add_theme_stylebox_override("focus",box(Color.TRANSPARENT,8,teal,2))
+	for state in ["checked","unchecked"]:
+		for mirrored in [false,true]:
+			var suffix:="" if not mirrored else "_mirrored"
+			cb.add_theme_icon_override(state+suffix,_switch_icon(state=="checked",mirrored))
+	cb.custom_minimum_size.y=44
+
 func settings_fields(notify:Callable) -> void:
 	var cfg:=Store.get_settings()
 	for pair in [["sfxVolume","Громкость звука"],["musicVolume","Громкость музыки"]]:
@@ -179,7 +205,6 @@ func settings_fields(notify:Callable) -> void:
 		var cb:=CheckButton.new()
 		cb.text=pair[1]
 		cb.button_pressed=bool(cfg[key])
-		cb.custom_minimum_size.y=42
-		face(cb,15,ink)
+		_style_settings_switch(cb)
 		body.add_child(cb)
 		cb.toggled.connect(func(v): Store.save(key,v);notify.call(key))

@@ -1,7 +1,6 @@
 extends "res://menu/ui.gd"
 
 const Trials=preload("res://menu/capacity_trials.gd")
-signal start_trial(level_id:String)
 signal start_level(level_id: String)
 var selected := "fox"
 var avatar_id := "fox"
@@ -163,8 +162,7 @@ func draw_home() -> void:
 		var col:=teal if i==1 else muted
 		var icon:=picture(nb,"icon_"+str(["album","home","wrench"][i])+".svg",col)
 		rect(icon,.40,.16,.60,.65)
-		rect(label(nb,["Альбом","Главная","Мастерская"][i],roundi(w*.0315),col),0,.55,1,.82 if i==2 else .95)
-		if i==2:rect(label(nb,"Испытания" if Trials.enabled() else "Скоро",roundi(w*.024),muted),0,.81,1,.99)
+		rect(label(nb,["Альбом","Главная","Мастерская"][i],roundi(w*.0315),col),0,.55,1,.95)
 
 func tile(p:Node,id:String,avatar:bool,chosen:bool,cb:Callable) -> Button:
 	var n:=btn(p,"",cb,15,soft,13)
@@ -298,18 +296,15 @@ func open_progress() -> void:
 
 func open_workshop() -> void:
 	active_dialog="workshop"
-	if Trials.enabled():
-		modal("Мастерская","Испытания на ёмкость")
-		var intro:=label(body,"У каждого робота свой объём. Сначала выберите рисунок, затем отправляйте роботов из первого ряда. Одновременно на поле до пяти.",14,muted)
-		intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		for key in Trials.IDS:
-			var id:String=key
-			var title:String="%s · %d роботов%s"%[Trials.TITLES[id],Trials.COUNTS[id]," ✓" if Trials.completed(id) else ""]
-			row_button(body,title,func():start_trial.emit(id))
-		row_button(body,"Назад",dismiss,true)
-		return
-	modal("Мастерская","Скоро")
-	label(body,"Этот раздел появится в одном из следующих обновлений.",14,muted)
+	modal("Мастерская","Как играть")
+	var help:=label(body,"Выбери цвет в первом ряду. Робот собирает песок своего цвета и уезжает, когда заполнится. Внешний песок может закрывать другой цвет. Потяни очередь вверх, чтобы посмотреть, кто дальше.",15,ink)
+	help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var past:Array[String]=[]
+	for key in Trials.IDS:
+		if Trials.completed(key): past.append(str(Trials.TITLES[key]))
+	if not past.is_empty():
+		var history:=label(body,"Пройденные испытания прошлой версии: "+", ".join(past),13,muted)
+		history.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	row_button(body,"Понятно",dismiss,true)
 
 func open_settings() -> void:

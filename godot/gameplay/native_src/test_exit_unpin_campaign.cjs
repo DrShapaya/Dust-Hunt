@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'),p=require('path'),M=require('module'),crypto=require('crypto');
+const src=p.resolve(process.argv[3]),ks=process.env.DUST_TEST_KERNEL=p.resolve(process.argv[2]);
+let s=fs.readFileSync(src,'utf8');
+const ins=`const obsExitQA={};process.on('exit',()=>console.log('EXIT-WATCH',JSON.stringify(Object.values(obsExitQA).map(v=>({id:v.id,maxDry:v.maxDry,proved:v.proved,route:v.route,first:v.first,end:v.end})))));function leaveStage(j,dt){if(j.phase==='gone')return doExitQA(j,dt);const x=j.x,z=j.z,y=j.yaw;doExitQA(j,dt);const row=obsExitQA[j.id]??={id:j.id,maxDry:0,dry:0,proved:0,route:0,first:null,end:0};
+ if(z>driveTop()+.33&&j.x===x&&j.z===z&&Math.abs(angleDelta(y,j.yaw))<.00001){row.dry++;row.maxDry=Math.max(row.maxDry,row.dry);if(row.dry>=90&&row.dry%90===0){let e=exitingSelf;exitingSelf=j;try{const path=traceForwardExit(j,driveTop()+.33);if(path?.length){row.route++;const dd=.0004,ss=Math.sin(j.yaw),cc=Math.cos(j.yaw);const a=blocked(x+ss*dd,z+cc*dd,y,0,j.color),b=blocked(x+ss*.07,z+cc*.07,y,.005,j.color);if(a&&!b&&!groundBlocked(x,z,y,0,true)){row.proved++;row.first??={tick,x,z,y};}}}finally{exitingSelf=e;}}}else row.dry=0;row.end=tick;
+}function doExitQA(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}`;
+const anchor="function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}";
+s=s.replace("ss=fs.readFileSync(script,'utf8')","ss=fs.readFileSync(script,'utf8').replace("+JSON.stringify(anchor)+","+JSON.stringify(ins)+")");
+const m=new M(src,module);m.filename=src;m.paths=M._nodeModulePaths(p.dirname(src));process.argv=[process.execPath,src,process.argv[4]||'kettle',process.argv[5]||'right'];console.log('KERNEL',crypto.createHash('sha256').update(fs.readFileSync(ks)).digest('hex'));m._compile(s,src);

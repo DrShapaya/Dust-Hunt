@@ -11,6 +11,7 @@ var _socket:Mesh
 var _dish:Mesh
 var _sockets:Array[MeshInstance3D]=[]
 var _trays:Array[MeshInstance3D]=[]
+var _tray_previous:Array[Dictionary]=[]
 var _socket_mat:ShaderMaterial
 var _points:Array
 var _items:Array
@@ -81,8 +82,12 @@ func set_trays(items:Array):
 		var alpha:=float(t.get("alpha",1.))
 		if i>=_trays.size():
 			var n:=MeshInstance3D.new();n.mesh=_dish;n.material_override=_material(Color.WHITE);add_child(n);_smooth_contact_shadow(n);_trays.append(n)
+			_tray_previous.append({})
 		var m:=_trays[i]
-		m.visible=alpha>.007
+		var draw_visible:=alpha>.007 and bool(t.get("renderVisible",true))
+		if _tray_previous[i]==t and m.visible==draw_visible:continue
+		_tray_previous[i]=t
+		m.visible=draw_visible
 		if not m.visible:continue
 		var c:Color=t.get("color",Color.WHITE)
 		(m.material_override as ShaderMaterial).set_shader_parameter("tint",Color(.105+.865*c.r,.105+.865*c.g,.105+.865*c.b))

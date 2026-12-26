@@ -399,4 +399,7 @@ module.exports=s=>applyR7COpt(applyR7C(applyR7B(previousApplyR6D(s))));
 const previousCopt=module.exports;
 const capacityDemo=require("./r9_capacity/apply-r9-scalable-final.cjs");
 const gateTrial=require("./r9_capacity/apply-r10-trial.cjs");
-module.exports=s=>gateTrial(capacityDemo(previousCopt(s)));
+const r11Campaign=require("./apply_capacity_campaign_r11.cjs");
+// R11 integration: author campaign; install shared nozzle truth before targeting.
+const r11Suction=require("./r11_suction_access.cjs"),r11Target=require("./r11_target.cjs");
+module.exports=s=>r11Target(r11Suction(r11Campaign.transform(gateTrial(capacityDemo(previousCopt(s))))));

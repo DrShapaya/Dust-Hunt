@@ -160,7 +160,10 @@ function mobileFoxMask(mask){
 }
 const trialLayouts=Object.create(null);
 for(const [id,p] of Object.entries({"fox":[{"color":0,"quota":2813},{"color":1,"quota":3400},{"color":2,"quota":2300},{"color":3,"quota":2749},{"color":1,"quota":3272},{"color":2,"quota":2300},{"color":4,"quota":24},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":2300},{"color":2,"quota":1949}],"satellite":[{"color":0,"quota":1486},{"color":1,"quota":1800},{"color":2,"quota":1400},{"color":3,"quota":1550},{"color":4,"quota":2264},{"color":5,"quota":1071},{"color":1,"quota":3308},{"color":2,"quota":1367},{"color":3,"quota":1472}],"telescope":[{"color":0,"quota":2200},{"color":1,"quota":3949},{"color":2,"quota":431},{"color":3,"quota":1500},{"color":4,"quota":1638},{"color":5,"quota":1155},{"color":6,"quota":1601},{"color":0,"quota":2053},{"color":3,"quota":1299}]})){const trial=trialLayouts[id]={...sandLayouts[id]};trial.capacityPlan=id==="telescope"?[{color:1,quota:3949},{color:3,quota:2799},{color:0,quota:4253},{color:4,quota:1638},{color:5,quota:1155},{color:2,quota:431},{color:6,quota:550},{color:6,quota:550},{color:6,quota:501}]:p;trial.capacityDemo=true;if(id==="telescope")trial.reserveJobs=[1,2,4,5];}
+for(const [name,plan] of Object.entries({"fox":[{"color":2,"quota":1431},{"color":1,"quota":1191},{"color":0,"quota":1334},{"color":3,"quota":1074},{"color":2,"quota":1432},{"color":2,"quota":1432},{"color":2,"quota":1431},{"color":2,"quota":1432},{"color":1,"quota":1192},{"color":1,"quota":1191},{"color":0,"quota":1334},{"color":2,"quota":1432},{"color":2,"quota":1432},{"color":1,"quota":1192},{"color":3,"quota":1074},{"color":1,"quota":1192},{"color":2,"quota":1431},{"color":2,"quota":1432},{"color":0,"quota":145},{"color":2,"quota":1432},{"color":2,"quota":1432},{"color":4,"quota":24},{"color":3,"quota":601},{"color":1,"quota":714}],"wolf":[{"color":2,"quota":1472},{"color":3,"quota":1248},{"color":1,"quota":1453},{"color":0,"quota":105},{"color":2,"quota":1473},{"color":3,"quota":1248},{"color":3,"quota":1249},{"color":1,"quota":1454},{"color":2,"quota":1473},{"color":1,"quota":1453},{"color":2,"quota":1472},{"color":3,"quota":1248},{"color":2,"quota":1473},{"color":3,"quota":1248},{"color":2,"quota":1473},{"color":3,"quota":1249},{"color":2,"quota":1473},{"color":1,"quota":1454},{"color":4,"quota":14},{"color":1,"quota":682},{"color":0,"quota":201}],"squirrel":[{"color":3,"quota":1297},{"color":2,"quota":1273},{"color":1,"quota":1391},{"color":0,"quota":735},{"color":3,"quota":1298},{"color":2,"quota":1273},{"color":2,"quota":1273},{"color":3,"quota":1298},{"color":3,"quota":1298},{"color":3,"quota":1298},{"color":1,"quota":1391},{"color":2,"quota":1273},{"color":3,"quota":1297},{"color":2,"quota":1273},{"color":3,"quota":1298},{"color":2,"quota":1273},{"color":3,"quota":1298},{"color":1,"quota":1391},{"color":3,"quota":1298},{"color":2,"quota":1273},{"color":3,"quota":1298},{"color":2,"quota":1274},{"color":3,"quota":1298},{"color":0,"quota":270},{"color":1,"quota":516},{"color":4,"quota":20},{"color":3,"quota":496}],"deer":[{"color":2,"quota":1366},{"color":1,"quota":1148},{"color":3,"quota":957},{"color":2,"quota":1366},{"color":2,"quota":1366},{"color":2,"quota":1367},{"color":1,"quota":1148},{"color":2,"quota":1366},{"color":2,"quota":1366},{"color":2,"quota":1366},{"color":3,"quota":957},{"color":2,"quota":1367},{"color":2,"quota":1366},{"color":2,"quota":1366},{"color":1,"quota":1149},{"color":1,"quota":746},{"color":2,"quota":1366},{"color":2,"quota":1367},{"color":0,"quota":273},{"color":1,"quota":746},{"color":4,"quota":15}],"raccoon":[{"color":2,"quota":1347},{"color":3,"quota":1303},{"color":1,"quota":1447},{"color":3,"quota":1303},{"color":2,"quota":1348},{"color":2,"quota":1347},{"color":2,"quota":1348},{"color":1,"quota":1447},{"color":3,"quota":1303},{"color":3,"quota":1303},{"color":2,"quota":1348},{"color":2,"quota":1347},{"color":1,"quota":1448},{"color":3,"quota":1303},{"color":2,"quota":1348},{"color":2,"quota":1348},{"color":0,"quota":329},{"color":3,"quota":1303},{"color":3,"quota":324},{"color":1,"quota":204},{"color":4,"quota":26}],"hedgehog":[{"color":2,"quota":1587},{"color":1,"quota":1393},{"color":0,"quota":128},{"color":3,"quota":545},{"color":2,"quota":1587},{"color":1,"quota":1393},{"color":1,"quota":1393},{"color":2,"quota":1587},{"color":2,"quota":1587},{"color":2,"quota":1588},{"color":1,"quota":1393},{"color":2,"quota":1587},{"color":2,"quota":1587},{"color":2,"quota":1587},{"color":1,"quota":1393},{"color":0,"quota":221},{"color":4,"quota":11},{"color":2,"quota":1588}],"bear":[{"color":0,"quota":1296},{"color":1,"quota":1115},{"color":0,"quota":1296},{"color":0,"quota":1297},{"color":0,"quota":1296},{"color":0,"quota":1296},{"color":1,"quota":1116},{"color":0,"quota":1297},{"color":0,"quota":1296},{"color":0,"quota":1296},{"color":0,"quota":1297},{"color":1,"quota":1116},{"color":0,"quota":1296},{"color":0,"quota":1296},{"color":0,"quota":1297},{"color":2,"quota":1072},{"color":1,"quota":200},{"color":3,"quota":374},{"color":4,"quota":71},{"color":2,"quota":1072},{"color":2,"quota":1073}],"hare":[{"color":2,"quota":980},{"color":3,"quota":976},{"color":0,"quota":864},{"color":1,"quota":674},{"color":2,"quota":981},{"color":2,"quota":981},{"color":2,"quota":981},{"color":2,"quota":981},{"color":3,"quota":976},{"color":3,"quota":976},{"color":0,"quota":864},{"color":2,"quota":981},{"color":2,"quota":981},{"color":3,"quota":977},{"color":2,"quota":981},{"color":3,"quota":541},{"color":4,"quota":225},{"color":3,"quota":542}],"strawberry":[{"color":2,"quota":1583},{"color":0,"quota":1254},{"color":3,"quota":1096},{"color":4,"quota":848},{"color":1,"quota":1491},{"color":2,"quota":1583},{"color":2,"quota":1583},{"color":2,"quota":1583},{"color":0,"quota":1254},{"color":3,"quota":1097},{"color":4,"quota":848},{"color":2,"quota":1583},{"color":0,"quota":1255},{"color":2,"quota":1583},{"color":2,"quota":1583},{"color":5,"quota":799},{"color":5,"quota":800},{"color":1,"quota":170}],"pear":[{"color":3,"quota":1315},{"color":1,"quota":1146},{"color":2,"quota":1050},{"color":4,"quota":757},{"color":5,"quota":615},{"color":3,"quota":1315},{"color":3,"quota":1315},{"color":3,"quota":1315},{"color":1,"quota":1146},{"color":1,"quota":1146},{"color":2,"quota":1050},{"color":3,"quota":1315},{"color":3,"quota":1315},{"color":3,"quota":1315},{"color":1,"quota":1147},{"color":0,"quota":803},{"color":1,"quota":315},{"color":3,"quota":1316}],"orange":[{"color":0,"quota":1327},{"color":1,"quota":755},{"color":3,"quota":767},{"color":4,"quota":1252},{"color":2,"quota":395},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":0,"quota":1327},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":1,"quota":755},{"color":3,"quota":768},{"color":4,"quota":1252},{"color":0,"quota":1328},{"color":0,"quota":1327},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":0,"quota":1328},{"color":5,"quota":910},{"color":5,"quota":910},{"color":5,"quota":911},{"color":4,"quota":849}],"watermelon":[{"color":0,"quota":1364},{"color":1,"quota":925},{"color":3,"quota":1155},{"color":2,"quota":1298},{"color":0,"quota":1364},{"color":0,"quota":1364},{"color":0,"quota":1364},{"color":3,"quota":1155},{"color":1,"quota":925},{"color":0,"quota":1364},{"color":0,"quota":1365},{"color":2,"quota":1299},{"color":1,"quota":925},{"color":0,"quota":1364},{"color":0,"quota":1364},{"color":3,"quota":1156},{"color":0,"quota":1364},{"color":0,"quota":1364},{"color":0,"quota":1365},{"color":4,"quota":1204},{"color":5,"quota":546}],"icecream":[{"color":0,"quota":1209},{"color":1,"quota":1018},{"color":4,"quota":1005},{"color":2,"quota":1234},{"color":3,"quota":1185},{"color":0,"quota":1209},{"color":0,"quota":1210},{"color":0,"quota":1209},{"color":1,"quota":1019},{"color":1,"quota":1019},{"color":4,"quota":1005},{"color":0,"quota":1210},{"color":0,"quota":1209},{"color":0,"quota":1210},{"color":1,"quota":123},{"color":3,"quota":1079},{"color":2,"quota":423},{"color":5,"quota":789}],"cupcake":[{"color":0,"quota":1445},{"color":1,"quota":1116},{"color":2,"quota":1050},{"color":3,"quota":1046},{"color":0,"quota":1445},{"color":0,"quota":1445},{"color":1,"quota":1117},{"color":2,"quota":1050},{"color":3,"quota":1046},{"color":0,"quota":1445},{"color":0,"quota":1445},{"color":1,"quota":1116},{"color":2,"quota":1050},{"color":3,"quota":1046},{"color":0,"quota":1445},{"color":0,"quota":1445},{"color":1,"quota":1117},{"color":0,"quota":1446},{"color":3,"quota":233},{"color":4,"quota":612},{"color":5,"quota":392}],"donut":[{"color":0,"quota":1294},{"color":2,"quota":976},{"color":1,"quota":978},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":0,"quota":1294},{"color":2,"quota":977},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":0,"quota":1294},{"color":1,"quota":978},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":0,"quota":1294},{"color":2,"quota":976},{"color":1,"quota":979},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":0,"quota":1294},{"color":2,"quota":977},{"color":0,"quota":1295},{"color":3,"quota":664},{"color":0,"quota":1295},{"color":1,"quota":875},{"color":4,"quota":869},{"color":5,"quota":804},{"color":3,"quota":665}],"cake":[{"color":5,"quota":1278},{"color":3,"quota":1199},{"color":2,"quota":1180},{"color":0,"quota":1050},{"color":1,"quota":744},{"color":4,"quota":1376},{"color":3,"quota":1199},{"color":2,"quota":1181},{"color":5,"quota":1278},{"color":5,"quota":1279},{"color":5,"quota":1278},{"color":3,"quota":1200},{"color":2,"quota":1181},{"color":0,"quota":1051},{"color":1,"quota":745},{"color":4,"quota":1376},{"color":3,"quota":1199},{"color":5,"quota":1279},{"color":3,"quota":1200},{"color":5,"quota":1278},{"color":2,"quota":1181},{"color":5,"quota":1279},{"color":2,"quota":135},{"color":5,"quota":532}],"car":[{"color":1,"quota":1315},{"color":0,"quota":1450},{"color":2,"quota":1411},{"color":0,"quota":1451},{"color":1,"quota":1316},{"color":1,"quota":1316},{"color":1,"quota":1315},{"color":2,"quota":1412},{"color":1,"quota":1316},{"color":3,"quota":1243},{"color":1,"quota":1316},{"color":0,"quota":1451},{"color":2,"quota":343},{"color":0,"quota":1354},{"color":4,"quota":209},{"color":5,"quota":190},{"color":4,"quota":186},{"color":3,"quota":1243}],"train":[{"color":0,"quota":1626},{"color":3,"quota":1592},{"color":1,"quota":1163},{"color":2,"quota":1593},{"color":4,"quota":455},{"color":0,"quota":1626},{"color":3,"quota":1593},{"color":1,"quota":1164},{"color":2,"quota":1593},{"color":1,"quota":1164},{"color":0,"quota":1626},{"color":3,"quota":1593},{"color":0,"quota":1627},{"color":2,"quota":1593},{"color":3,"quota":1593},{"color":2,"quota":652},{"color":1,"quota":1084},{"color":4,"quota":378},{"color":5,"quota":1138},{"color":0,"quota":245},{"color":1,"quota":1084}],"plane":[{"color":1,"quota":885},{"color":0,"quota":909},{"color":2,"quota":642},{"color":3,"quota":717},{"color":4,"quota":35},{"color":1,"quota":885},{"color":0,"quota":910},{"color":1,"quota":886},{"color":0,"quota":909},{"color":1,"quota":885},{"color":2,"quota":643},{"color":1,"quota":886},{"color":0,"quota":910},{"color":1,"quota":885},{"color":0,"quota":910},{"color":1,"quota":886},{"color":0,"quota":636},{"color":5,"quota":398}],"ship":[{"color":0,"quota":1221},{"color":4,"quota":1149},{"color":1,"quota":1276},{"color":2,"quota":1270},{"color":3,"quota":857},{"color":0,"quota":1222},{"color":1,"quota":1276},{"color":0,"quota":1222},{"color":4,"quota":1149},{"color":4,"quota":1149},{"color":2,"quota":1270},{"color":0,"quota":1222},{"color":0,"quota":1222},{"color":1,"quota":1277},{"color":4,"quota":1149},{"color":0,"quota":1222},{"color":0,"quota":1089},{"color":1,"quota":544},{"color":3,"quota":500},{"color":5,"quota":1022},{"color":5,"quota":264}],"balloon":[{"color":0,"quota":1150},{"color":1,"quota":1053},{"color":3,"quota":1356},{"color":2,"quota":922},{"color":4,"quota":1229},{"color":0,"quota":1151},{"color":3,"quota":1356},{"color":0,"quota":1150},{"color":1,"quota":1054},{"color":1,"quota":1054},{"color":2,"quota":923},{"color":0,"quota":1151},{"color":0,"quota":1151},{"color":0,"quota":543},{"color":3,"quota":1357},{"color":5,"quota":1431},{"color":3,"quota":489},{"color":1,"quota":667}],"tractor":[{"color":0,"quota":1395},{"color":1,"quota":1191},{"color":2,"quota":1489},{"color":1,"quota":1192},{"color":0,"quota":1396},{"color":0,"quota":1396},{"color":0,"quota":1396},{"color":2,"quota":1489},{"color":1,"quota":1191},{"color":2,"quota":1489},{"color":1,"quota":1192},{"color":0,"quota":1396},{"color":1,"quota":1192},{"color":0,"quota":1396},{"color":3,"quota":1375},{"color":0,"quota":730},{"color":4,"quota":1205},{"color":2,"quota":185},{"color":5,"quota":431},{"color":3,"quota":1376},{"color":4,"quota":1206}],"bus":[{"color":0,"quota":1930},{"color":1,"quota":1283},{"color":2,"quota":1344},{"color":3,"quota":376},{"color":0,"quota":1931},{"color":0,"quota":1931},{"color":1,"quota":1284},{"color":0,"quota":1931},{"color":1,"quota":1876},{"color":2,"quota":680},{"color":4,"quota":1940},{"color":5,"quota":190},{"color":0,"quota":1033},{"color":1,"quota":1877},{"color":4,"quota":1057},{"color":5,"quota":158},{"color":2,"quota":475},{"color":3,"quota":192},{"color":4,"quota":1058},{"color":3,"quota":973},{"color":5,"quota":130}],"scooter":[{"color":2,"quota":825},{"color":0,"quota":779},{"color":1,"quota":1054},{"color":3,"quota":700},{"color":4,"quota":150},{"color":2,"quota":826},{"color":1,"quota":1054},{"color":2,"quota":825},{"color":0,"quota":779},{"color":0,"quota":779},{"color":1,"quota":1055},{"color":3,"quota":700},{"color":2,"quota":826},{"color":3,"quota":813},{"color":0,"quota":346},{"color":3,"quota":813},{"color":5,"quota":408},{"color":1,"quota":591}],"rocket":[{"color":0,"quota":1469},{"color":2,"quota":1439},{"color":1,"quota":1463},{"color":3,"quota":1092},{"color":0,"quota":1469},{"color":2,"quota":1439},{"color":2,"quota":1439},{"color":1,"quota":1463},{"color":0,"quota":1469},{"color":1,"quota":847},{"color":0,"quota":1469},{"color":2,"quota":1439},{"color":0,"quota":1113},{"color":5,"quota":787},{"color":1,"quota":848},{"color":4,"quota":1154},{"color":2,"quota":115},{"color":0,"quota":122}],"saturn":[{"color":0,"quota":1389},{"color":2,"quota":1461},{"color":1,"quota":955},{"color":3,"quota":1028},{"color":5,"quota":114},{"color":0,"quota":1389},{"color":2,"quota":1461},{"color":1,"quota":955},{"color":3,"quota":1029},{"color":0,"quota":1389},{"color":0,"quota":738},{"color":2,"quota":1462},{"color":1,"quota":922},{"color":4,"quota":1293},{"color":5,"quota":280},{"color":2,"quota":210},{"color":1,"quota":922},{"color":0,"quota":738}],"satellite":[{"color":2,"quota":922},{"color":3,"quota":864},{"color":4,"quota":1132},{"color":0,"quota":1132},{"color":1,"quota":646},{"color":5,"quota":706},{"color":3,"quota":864},{"color":4,"quota":1132},{"color":2,"quota":922},{"color":1,"quota":1082},{"color":2,"quota":923},{"color":0,"quota":354},{"color":5,"quota":365},{"color":3,"quota":1294},{"color":1,"quota":1082},{"color":1,"quota":1082},{"color":1,"quota":1082},{"color":1,"quota":134}],"rover":[{"color":0,"quota":1506},{"color":1,"quota":1585},{"color":2,"quota":1698},{"color":3,"quota":1812},{"color":4,"quota":762},{"color":0,"quota":1506},{"color":2,"quota":1698},{"color":0,"quota":1506},{"color":1,"quota":1585},{"color":0,"quota":1507},{"color":2,"quota":1880},{"color":0,"quota":684},{"color":4,"quota":424},{"color":3,"quota":1460},{"color":5,"quota":243},{"color":6,"quota":1013},{"color":6,"quota":283},{"color":4,"quota":513}],"astronaut":[{"color":1,"quota":2188},{"color":2,"quota":1454},{"color":0,"quota":515},{"color":3,"quota":1209},{"color":4,"quota":442},{"color":1,"quota":2189},{"color":1,"quota":2188},{"color":1,"quota":2189},{"color":2,"quota":1455},{"color":2,"quota":1320},{"color":0,"quota":411},{"color":1,"quota":277},{"color":4,"quota":782},{"color":3,"quota":247},{"color":5,"quota":234},{"color":2,"quota":1321},{"color":1,"quota":543},{"color":3,"quota":130}],"telescope":[{"color":1,"quota":987},{"color":0,"quota":1207},{"color":3,"quota":1284},{"color":4,"quota":819},{"color":6,"quota":742},{"color":1,"quota":987},{"color":3,"quota":1285},{"color":1,"quota":987},{"color":0,"quota":1207},{"color":0,"quota":1207},{"color":4,"quota":819},{"color":6,"quota":742},{"color":1,"quota":988},{"color":3,"quota":230},{"color":0,"quota":632},{"color":6,"quota":117},{"color":5,"quota":1155},{"color":2,"quota":431}],"moonbase":[{"color":0,"quota":1794},{"color":2,"quota":1352},{"color":1,"quota":1139},{"color":3,"quota":832},{"color":0,"quota":1795},{"color":0,"quota":1795},{"color":0,"quota":1795},{"color":0,"quota":1795},{"color":2,"quota":1352},{"color":1,"quota":1710},{"color":3,"quota":1470},{"color":0,"quota":1795},{"color":2,"quota":217},{"color":4,"quota":109},{"color":5,"quota":1321},{"color":4,"quota":346},{"color":3,"quota":1471},{"color":3,"quota":257}],"ufo":[{"color":3,"quota":1479},{"color":0,"quota":1223},{"color":1,"quota":1729},{"color":2,"quota":1081},{"color":4,"quota":474},{"color":3,"quota":1480},{"color":0,"quota":1224},{"color":1,"quota":1729},{"color":2,"quota":1082},{"color":4,"quota":1054},{"color":3,"quota":1480},{"color":5,"quota":1189},{"color":3,"quota":249},{"color":2,"quota":729},{"color":4,"quota":1055},{"color":5,"quota":1190},{"color":5,"quota":243},{"color":6,"quota":258}],"plant":[{"color":0,"quota":1618},{"color":1,"quota":1603},{"color":2,"quota":1267},{"color":3,"quota":824},{"color":4,"quota":1136},{"color":0,"quota":1619},{"color":0,"quota":1619},{"color":0,"quota":1619},{"color":0,"quota":1618},{"color":2,"quota":1267},{"color":0,"quota":1619},{"color":1,"quota":1603},{"color":0,"quota":1619},{"color":0,"quota":1619},{"color":0,"quota":145},{"color":1,"quota":389},{"color":5,"quota":78},{"color":4,"quota":530}],"kettle":[{"color":3,"quota":1356},{"color":0,"quota":1237},{"color":1,"quota":1389},{"color":2,"quota":797},{"color":3,"quota":1357},{"color":0,"quota":1238},{"color":0,"quota":1237},{"color":3,"quota":1357},{"color":3,"quota":1357},{"color":3,"quota":1357},{"color":1,"quota":1389},{"color":0,"quota":1238},{"color":1,"quota":143},{"color":2,"quota":1462},{"color":3,"quota":1357},{"color":4,"quota":26},{"color":5,"quota":1537},{"color":6,"quota":160}],"lamp":[{"color":0,"quota":1486},{"color":1,"quota":1001},{"color":2,"quota":986},{"color":3,"quota":1114},{"color":4,"quota":264},{"color":0,"quota":1486},{"color":1,"quota":1001},{"color":2,"quota":986},{"color":3,"quota":1115},{"color":2,"quota":350},{"color":3,"quota":143},{"color":5,"quota":1306},{"color":5,"quota":1306},{"color":5,"quota":1306},{"color":5,"quota":1306},{"color":4,"quota":458},{"color":5,"quota":1307},{"color":1,"quota":545}],"books":[{"color":1,"quota":1135},{"color":2,"quota":1089},{"color":3,"quota":1136},{"color":0,"quota":1265},{"color":4,"quota":648},{"color":1,"quota":1135},{"color":2,"quota":1089},{"color":3,"quota":1137},{"color":0,"quota":1265},{"color":3,"quota":1137},{"color":1,"quota":1136},{"color":2,"quota":1090},{"color":1,"quota":1135},{"color":0,"quota":1265},{"color":2,"quota":1089},{"color":0,"quota":1266},{"color":3,"quota":1137},{"color":1,"quota":1136},{"color":2,"quota":1090},{"color":1,"quota":785},{"color":3,"quota":1137},{"color":3,"quota":1098},{"color":5,"quota":1236},{"color":4,"quota":674}],"armchair":[{"color":1,"quota":1448},{"color":0,"quota":1435},{"color":2,"quota":1065},{"color":0,"quota":1435},{"color":1,"quota":1448},{"color":1,"quota":1449},{"color":1,"quota":1448},{"color":0,"quota":1436},{"color":0,"quota":1435},{"color":0,"quota":1435},{"color":1,"quota":1449},{"color":1,"quota":1448},{"color":1,"quota":1449},{"color":0,"quota":1436},{"color":0,"quota":1435},{"color":0,"quota":1436},{"color":1,"quota":1448},{"color":1,"quota":1449},{"color":3,"quota":1015},{"color":5,"quota":312},{"color":0,"quota":234},{"color":4,"quota":632},{"color":3,"quota":1015},{"color":3,"quota":1016}],"clock":[{"color":0,"quota":1542},{"color":3,"quota":1718},{"color":1,"quota":1525},{"color":2,"quota":987},{"color":0,"quota":1543},{"color":0,"quota":1542},{"color":0,"quota":1543},{"color":4,"quota":1784},{"color":3,"quota":1719},{"color":1,"quota":380},{"color":2,"quota":276},{"color":5,"quota":798},{"color":4,"quota":1785},{"color":4,"quota":1784},{"color":4,"quota":1785},{"color":4,"quota":1785},{"color":1,"quota":144},{"color":2,"quota":1134},{"color":3,"quota":203},{"color":5,"quota":153},{"color":6,"quota":29}],"fireplace":[{"color":0,"quota":1294},{"color":1,"quota":1033},{"color":2,"quota":1364},{"color":3,"quota":1174},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":0,"quota":1295},{"color":2,"quota":1364},{"color":1,"quota":1034},{"color":1,"quota":1033},{"color":0,"quota":1295},{"color":0,"quota":1294},{"color":0,"quota":1295},{"color":3,"quota":1174},{"color":0,"quota":1295},{"color":2,"quota":1364},{"color":0,"quota":1295},{"color":1,"quota":1034},{"color":0,"quota":1295},{"color":4,"quota":1284},{"color":0,"quota":1295},{"color":4,"quota":1284},{"color":2,"quota":935},{"color":2,"quota":935},{"color":5,"quota":1142},{"color":5,"quota":1142},{"color":4,"quota":1284}],"mug":[{"color":2,"quota":1463},{"color":0,"quota":1252},{"color":3,"quota":1623},{"color":1,"quota":1567},{"color":2,"quota":1463},{"color":0,"quota":1253},{"color":3,"quota":1624},{"color":1,"quota":1710},{"color":2,"quota":1464},{"color":0,"quota":657},{"color":3,"quota":1456},{"color":2,"quota":1154},{"color":4,"quota":961},{"color":6,"quota":102},{"color":1,"quota":1710},{"color":1,"quota":1711},{"color":2,"quota":946},{"color":5,"quota":135}]})){sandLayouts[name].campaignCapacity=true;sandLayouts[name].capacityPlan=plan;}
+const DEFAULT_ROBOT_PASS_THROUGH=true;
 function makeKernel(id){
+ const allowRobotPassThrough=arguments[1]?.robotPassThrough ?? DEFAULT_ROBOT_PASS_THROUGH;
  let absorbed=0;
  let recoverySerial=0,recoveryAbsorbed=-1,recoveryCount=0,recoveryUntil=-1;
  const trial=typeof id==="string"&&id.startsWith("trial:");if(trial){id=id.slice(6);if(!Object.hasOwn(trialLayouts,id))throw Error("Unknown capacity trial");}
@@ -229,11 +232,30 @@ function canTurn(x, z, from, to, color, margin = 0.008) {
   return true;
 }
 
+// Predict a reachable nozzle at a hypothetical station using the same physical aperture
+// as the collector. No teleportation, sand mutation, ownership or change to pickup thresholds.
+function r11ProjectedIntake(x,z,yaw,id,color,headAngle=null,headReach=null,swivel=0,height=rig.mouthHeight-.008){
+ if(id<0||status[id]!==0||grain[id*3+1]!==color)return false;
+ const p=id*4,gx=position[p],gz=position[p+2],gy=position[p+1],dx=gx-x,dz=gz-z,r=Math.hypot(dx,dz),ss=stage.robotScale;
+ const mouthY=height*ss,lift=Math.max(0,(mouthY-gy)/Math.tan(rig.mouthPitch));
+ if(headAngle===null)headAngle=angleDelta(yaw,Math.atan2(dx,dz));
+ if(Math.abs(headAngle)>1.17+1e-6)return false;
+ if(headReach===null)headReach=clamp((r-lift)/ss,.81,rig.reachMax);
+ const h=yaw+headAngle,mouthX=x+Math.sin(h)*headReach*ss,mouthZ=z+Math.cos(h)*headReach*ss,mouthYaw=h+swivel;
+ const rx=gx-mouthX,rz=gz-mouthZ,sn=Math.sin(mouthYaw),cs=Math.cos(mouthYaw),ac=rx*cs-rz*sn,dp=rx*sn+rz*cs;
+ if(Math.hypot(ac/.58,(dp-lift)/.54)>.80)return false;
+ const v={x,z,yaw,headAngle,headReach,mouthX,mouthZ,mouthY,mouthYaw,pitch:rig.mouthPitch};
+ if(typeof r11CanIntake==='function')return r11CanIntake(v,gx,gz,color,gy);
+ // Standalone 0.2.3 integration: this arm and the short mouth-to-grain leg must both be clear.
+ // The combined R11 build above defers to the collector's actual intake-route predicate.
+ return visible(x,z,mouthX,mouthZ,color)&&materialRay(mouthX,mouthZ,gx,gz,color);
+}
 function chooseStation(pose, color, avoided, preferred=null) {
   const density = new Uint16Array(boardSize);
   const match = new Uint16Array(boardSize);
   const sumX = new Float32Array(boardSize);
   const sumZ = new Float32Array(boardSize);
+  const stationWitness=new Int32Array(boardSize).fill(-1);
   const nearestSample=new Float32Array(boardSize).fill(Infinity);
   // Keep the actual sample points for small color details. The nearest path to
   // a coarse mixed cell may see only one grain at a grazing angle.
@@ -252,7 +274,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
         groups.get(index).push(id);
       }
       const delta=(position[p]-nx[index])**2+(position[p+2]-nz[index])**2;
-      if(delta<nearestSample[index]){nearestSample[index]=delta;sumX[index]=position[p];sumZ[index]=position[p+2];}
+      if(delta<nearestSample[index]){stationWitness[index]=id;nearestSample[index]=delta;sumX[index]=position[p];sumZ[index]=position[p+2];}
       stock++;
     }
   }
@@ -262,7 +284,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
   // spatial bucket is empty and no body passes its existing broad
   // overlap cutoff, all turn samples necessarily return false.
   const turnMargin=.017,turnExtent=Math.hypot(rig.halfWidth*stage.robotScale,rig.halfLength*stage.robotScale)+groundPadding+turnMargin+1e-8;
-  function clearTurnBodies(x,z){
+  function clearTurnBodies(x,z){if(allowRobotPassThrough)return true;
     // Identical broad cutoff and SAT checks from blocked(). The chassis
     // exclusion is current controller-specific, never shared or memoized.
     const limit=1.75+turnMargin;
@@ -339,7 +361,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
     coverage.set(key,value);return value;
   }
   const sight=new Map();const already=new Int32Array(boardSize);let generation=0;
-  const canSee=(node,cell,x,z,a,b)=>{const key=node*boardSize+cell;let v=sight.get(key);if(v===undefined){v=approachOpen(x,z,a,b);sight.set(key,v);}return v;};
+  const canSee=(node,cell,x,z,a,b)=>{const key=node*boardSize+cell;let v=sight.get(key);if(v===undefined){v=approachOpen(x,z,a,b)||(narrowAccess&&typeof r11CanIntake==='function'&&r11ProjectedIntake(x,z,Math.atan2(a-x,b-z),stationWitness[cell],color));sight.set(key,v);}return v;};
   function broadCoverage(node,cell,gx,gz,x,z){
     const key=node*boardSize+cell;if(coverage.has(key))return coverage.get(key);
     let all=0,seen=0;
@@ -408,7 +430,9 @@ function chooseStation(pose, color, avoided, preferred=null) {
           let misses=0;for(const q of avoided){if((q.empty||q.turn)&&q.rev===materialRevision&&Math.hypot(x-q.x,z-q.z)<.43&&Math.abs(angleDelta(q.yaw,yaw))<.70)misses++;}
           if(misses>=2)continue;
           if (blocked(x, z, yaw, 0.018, color)) continue;
-          best = { id, x, z, yaw, score };
+          const witness=stationWitness[grainCell];
+          if(!r11ProjectedIntake(x,z,yaw,witness,color))continue;
+          best = { id, x, z, yaw, score, witness };
         }
       }
     }
@@ -427,7 +451,7 @@ function chooseStation(pose, color, avoided, preferred=null) {
     start = raw[end];
     i = end + 1;
   }
-  return { path, yaw: best.yaw, detail };
+  return { path, yaw: best.yaw, detail, witness:best.witness, wx:best.x, wz:best.z, gx:position[best.witness*4],gz:position[best.witness*4+2] };
 }
 
 function findKinematicEgress(pose,color,avoided=[]){
@@ -521,7 +545,7 @@ function makeVacuumController(color, id, x, z, yaw) {
   // Same-color jobs share the real amount of sand left, not a fictional capacity.
   let launched = false;
   let pickupCredit = 0;
-  let station = null;let terminal=null,refineKey=null,refineJob=null,clusterKey=null,failedGrid=null;
+  let station = null;let terminal=null,refineKey=null,refineJob=null,clusterKey=null,failedGrid=null,r11ArcKey=null;
   let working = false;
   let workYaw = yaw;let workS=Math.sin(yaw),workC=Math.cos(yaw);
   let speed = 0;
@@ -572,7 +596,7 @@ function makeVacuumController(color, id, x, z, yaw) {
     get softClear() { return softClear; },
     get accessRecovery(){return tick<accessRecoveryUntil||tick<recoveryUntil;},
     saveRefineGrid(origin,queue,predecessor,distance){if(stencil&&stock[color]>0&&stock[color]<=256&&yard.slots.every(Boolean))failedGrid={key:trafficKey(controller),x:origin.x,z:origin.z,yaw:origin.yaw,queue,predecessor,distance};},
-    get pendingTerminalSearch(){return !!refineJob||clusterReady();},get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey||softPending!==null); },
+    get pendingTerminalSearch(){return !!refineJob||clusterReady()||r11ArcPending();},get needsWake(){return pose.waiting && (stock[color]===0||trafficKey(controller)!==waitKey||softPending!==null); },
     get remaining() { return stock[color]; },
     get capacityAvailable(){return capacityAvailable();},
     get finished() { return (capacityJob?capacityJob.accepted===capacityJob.quota&&capacityJob.reservedIDs.size===0:stock[color]===0) && flights.length === 0 && speed < 0.018
@@ -617,6 +641,7 @@ function makeVacuumController(color, id, x, z, yaw) {
     },
     update,
     yieldTo(approaching) {
+      if(allowRobotPassThrough)return false;
       if ((!pose.waiting && !controller.finished) || !launched || tick < yieldAgainAt) return false;
       const moved = findExitArc(approaching);
       if (moved) {yieldAgainAt=tick+360;pose.waiting=false;delete pose.waitReason;planIn=0;}
@@ -666,13 +691,19 @@ function makeVacuumController(color, id, x, z, yaw) {
       if (forward < (Math.abs(across) > 0.62 ? 0.26 : 0.39) || forward > 2.85 || Math.abs(across) > 1.32) continue;
       const lane = laneAt(across);
       edge[lane] = Math.min(edge[lane], forward);
-      samples.push([lane, across, forward]);if(forward<=2.1)visibleNear++;
+      samples.push([lane, across, forward,id]);if(forward<=2.1)visibleNear++;
     }
     for (const [lane, across, forward] of samples) {
       if (forward - edge[lane] > 0.32) continue;
       density[lane]++;
       lateral[lane] += across;
       depth[lane] += forward;
+    }
+    const reps=new Int32Array(laneCount).fill(-1),rc=new Float32Array(laneCount).fill(Infinity);
+    for(const [lane,a,f,id] of samples){
+      if(f-edge[lane]>.32||!density[lane])continue;
+      const da=a-lateral[lane]/density[lane],df=f-(edge[lane]*.82+depth[lane]/density[lane]*.18),cost=da*da+df*df;
+      if(cost<rc[lane]){rc[lane]=cost;reps[lane]=id;}
     }
     lanes.length = 0;
     nearest = Infinity;
@@ -681,7 +712,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       const across = lateral[lane] / density[lane];
       const forward = edge[lane] * 0.82 + depth[lane] / density[lane] * 0.18;
       nearest = Math.min(nearest, forward);
-      lanes.push({ lane, across, forward, mass: density[lane] });
+      lanes.push({ lane, across, forward, mass: density[lane], witness:reps[lane] });
     }
   }
 
@@ -697,7 +728,17 @@ function makeVacuumController(color, id, x, z, yaw) {
       if (Math.abs(angle) > 1.31 || reach > rig.reachMax + 0.37) continue;
       const parallel = direction * (target.across - scan);
       const priority = (target.forward - nearest) * 1.85 - Math.min(20, target.mass) * 0.013;
-      const candidate = { ...target, reach, angle, priority };
+      const plannedHead=clamp(angle,-1.17,1.17),plannedReach=clamp(reach/stage.robotScale,.81,rig.reachMax),plannedSwivel=clamp(angleDelta(pose.yaw+plannedHead,workYaw)*.82,-.61,.61);
+      let candidate;
+      if(r11ProjectedIntake(pose.x,pose.z,pose.yaw,target.witness,color,plannedHead,plannedReach,plannedSwivel,rig.mouthHeight+(Math.abs(target.across)>.78?-.012:.013)+clamp(speed,0,.8)*.026)){
+        candidate={ ...target, reach, angle, priority };
+      }else{
+        // A cell average behind the lip, in a different colour or beyond a joint
+        // is not a valid focus. Solve for the physical witness; otherwise skip.
+        if(!r11ProjectedIntake(pose.x,pose.z,pose.yaw,target.witness,color))continue;
+        const p=target.witness*4,dx=position[p]-pose.x,dz=position[p+2]-pose.z,lh=(rig.mouthHeight-.008)*stage.robotScale;
+        candidate={...target,reach:clamp(Math.hypot(dx,dz)-Math.max(0,lh-position[p+1])/Math.tan(rig.mouthPitch),.81*stage.robotScale,rig.reachMax*stage.robotScale),angle:angleDelta(pose.yaw,Math.atan2(dx,dz)),priority,preciseWitness:true};
+      }
       if (!first || priority < first.priority) first = candidate;
       if (parallel < -0.13) continue;
       const cost = priority + Math.abs(parallel - 0.16) * 0.84 - (target.lane === aimLane && dry < 0.47 ? 0.13 : 0);
@@ -717,6 +758,7 @@ function makeVacuumController(color, id, x, z, yaw) {
     goal.swivel = clamp(angleDelta(pose.yaw + goal.headAngle, workYaw) * 0.82, -0.61, 0.61);
     goal.height = rig.mouthHeight + (Math.abs(best.across) > 0.78 ? -0.012 : 0.013)
       + clamp(speed, 0, 0.8) * 0.026;
+    if(best.preciseWitness){goal.swivel=0;goal.height=rig.mouthHeight-.008;}
     return true;
   }
 
@@ -736,7 +778,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       if(preferred&&Math.hypot(position[p]-preferred.x,position[p+2]-preferred.z)>preferred.radius)continue;
       const distance2 = dx * dx + dz * dz;
       if (distance2 < 0.53 || distance2 > (rig.reachMax + 0.36) ** 2) continue;
-      if(!(visible(pose.x,pose.z,position[p],position[p+2],color)||((tick<accessRecoveryUntil||tick<recoveryUntil)&&nozzleAccess(pose,position[p],position[p+2],color))))continue;
+      // Validate the FUTURE tip after solving the joints below, not the current tip.
       const bearing = angleDelta(pose.yaw, Math.atan2(dx, dz));
       if (Math.abs(bearing) > (cleanupLocal?1.17:1.24)) continue;
       const distance = Math.sqrt(distance2);
@@ -746,7 +788,7 @@ function makeVacuumController(color, id, x, z, yaw) {
       if (error > 0.29) continue;
       const a=pose.yaw+bearing,reach=wanted*stage.robotScale;
       // The exact future mouth, not merely the robot center, must see this grain.
-      if(cleanupLocal&&!materialRay(pose.x+Math.sin(a)*reach,pose.z+Math.cos(a)*reach,position[p],position[p+2],color))continue;
+      if(!r11ProjectedIntake(pose.x,pose.z,pose.yaw,id,color,bearing,wanted,0,rig.mouthHeight-.008))continue;
       candidates++;
       if(smallOnly&&candidates>96)return false;
       if(cleanupLocal&&focusSkip.has(id))continue;
@@ -925,6 +967,7 @@ function makeVacuumController(color, id, x, z, yaw) {
   }
 
   function requestClearPassage() {
+    if(allowRobotPassThrough)return false;
     if (trafficRetry > 0) return false;
     trafficRetry = 1.15;
     const parked = vehicles.filter(vehicle => vehicle !== controller && (vehicle.pose.waiting || vehicle.finished)
@@ -1009,6 +1052,65 @@ function makeVacuumController(color, id, x, z, yaw) {
     if(softClear||stock[color]>128||stock[color]===0)return;const key=trafficKey(controller);
     if(softAttempt!==key)softPending={key,due:tick+135};
   }
+
+function r11ArcAim(p,id){
+ if(id<0||status[id]!==0||grain[id*3+1]!==color||!r11ProjectedIntake(p.x,p.z,p.yaw,id,color))return null;
+ const q=id*4,dx=position[q]-p.x,dz=position[q+2]-p.z,ss=stage.robotScale,hy=(rig.mouthHeight-.008)*ss;
+ const lift=Math.max(0,(hy-position[q+1])/Math.tan(rig.mouthPitch));
+ return {headAngle:angleDelta(p.yaw,Math.atan2(dx,dz)),headReach:clamp((Math.hypot(dx,dz)-lift)/ss,.81,rig.reachMax),swivel:0,r11Witness:id};
+}
+function r11ArcPending(){
+ if(!allowRobotPassThrough||refineJob||!stencil||stock[color]<1||stock[color]>16||flights.length||
+    !pose.waiting||pose.waitReason!=='no-accessible-station'||controller.needsWake||
+    !allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)return false;
+ const k=trafficKey(controller);
+ // Spare-slot sessions must keep the clock awake until the short idle delay,
+ // but never interrupt a still productive robot. Full slots retain old fallbacks first.
+ return k!==r11ArcKey&&(!yard.slots.every(Boolean)||(refineKey===k&&!clusterReady()));
+}
+function r11ArcReady(){return r11ArcPending()&&tick-lastAcceptedGlobal>=270;}
+function startR11Arc(){
+ if(!r11ArcReady())return false;
+ const key=trafficKey(controller);r11ArcKey=key;
+ const j={key,reason:'local-arc-target',origin:[pose,pose.x,pose.z,pose.yaw],peers:[],exits:[],arc:true};
+ j.gen=r11ArcSteps(j);refineJob=j;return true;
+}
+function* r11ArcSteps(job){
+ const origin={x:pose.x,z:pose.z,yaw:pose.yaw,parent:null,trail:[],cost:0};
+ const fit=p=>insideDriveArea(p.x,p.z)&&!groundBlocked(p.x,p.z,p.yaw,.006,false);
+ if(!fit(origin))return false;
+ const ids=[];let near=false;
+ for(let id=0;id<count;id++){if(!(id%256))yield;if(status[id]!==0||grain[id*3+1]!==color)continue;
+  ids.push(id);if(Math.hypot(position[id*4]-origin.x,position[id*4+2]-origin.z)<3.15)near=true;}
+ if(ids.length!==stock[color]||!near)return false;
+ job.sand=ids.map(id=>[id*4,position[id*4],position[id*4+2]]);
+ const drives=[];for(const gear of [-1,1])for(const turn of [-1.8,-1,0,1,1.8])drives.push({gear,turn});
+ drives.push({gear:0,turn:-1},{gear:0,turn:1});
+ const key=p=>Math.round(p.x/.065)+':'+Math.round(p.z/.065)+':'+Math.round(((p.yaw%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/.085);
+ const queue=[origin],seen=new Set([key(origin)]);
+ for(let i=0;i<queue.length&&i<1200;i++){
+  const p=queue[i];yield;
+  let aim=null;
+  for(const id of ids){yield;const a=r11ArcAim(p,id);if(a){aim=a;break;}}
+  if(aim){
+   if(!fit(p))continue;
+   const path=[];for(let q=p;q.parent;q=q.parent)path.unshift(q.trail);
+   terminal={x:p.x,z:p.z,yaw:p.yaw,...aim,birth:tick,age:0,n:stock[color]};
+   pose.waiting=false;delete pose.waitReason;working=false;hasTarget=false;station=null;retreat=0;
+   speed=steer=0;recoverySpeed=0;recovery.splice(0,recovery.length,...path.flat());pose.flow=0;
+   return true;
+  }
+  if(p.cost>=12||Math.hypot(p.x-origin.x,p.z-origin.z)>1.4)continue;
+  for(const d of drives){yield;let {x,z,yaw}=p;const trail=[];
+   for(let j=0;j<4;j++){const da=d.gear?d.gear*d.turn*.04:d.turn*.035;
+    x+=Math.sin(yaw+da/2)*d.gear*.04;z+=Math.cos(yaw+da/2)*d.gear*.04;yaw+=da;
+    const q={x,z,yaw};if(!fit(q)){trail.length=0;break;}trail.push(q);}
+   if(!trail.length)continue;
+   const q={x,z,yaw,parent:p,trail,cost:p.cost+1},k=key(q);if(seen.has(k)||queue.length>=2400)continue;seen.add(k);queue.push(q);
+  }
+ }
+ return false;
+}
 function allParkedForCluster(){return vehicles.filter(v=>v.launched&&!v.finished).every(v=>v.pose.waiting&&!v.flights.length);}
 function clusterReady(){
  if(refineJob||!stencil||stock[color]<1||stock[color]>256||flights.length||!yard.slots.every(Boolean)||tick-lastAcceptedGlobal<270||!pose.waiting||!allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)return false;
@@ -1016,20 +1118,20 @@ function clusterReady(){
  return true;
 }
 function startClusterTerminal(reason){if(!clusterReady())return false;const key=trafficKey(controller),g=failedGrid;
- clusterKey=key;const capture=p=>[p,p.x,p.z,p.yaw];const job={key,reason,origin:capture(pose),peers:vehicles.filter(v=>v!==controller).map(v=>capture(v.pose)),exits:[...leavingBodies].map(capture),cluster:true,grid:g};job.gen=clusterSteps(job);refineJob=job;return true;
+ clusterKey=key;const capture=p=>[p,p.x,p.z,p.yaw];const job={key,reason,origin:capture(pose),peers:allowRobotPassThrough?[]:vehicles.filter(v=>v!==controller).map(v=>capture(v.pose)),exits:allowRobotPassThrough?[]:[...leavingBodies].map(capture),cluster:true,grid:g};job.gen=clusterSteps(job);refineJob=job;return true;
 }
 function startPassiveTerminal(reason){
  if(refineJob||!stencil||stock[color]<1||stock[color]>16||flights.length||!yard.slots.every(Boolean)||tick-lastAcceptedGlobal<270)return;
  const key=trafficKey(controller);if(key===refineKey)return;refineKey=key;
  const capture=p=>[p,p.x,p.z,p.yaw],near=(p)=>Math.hypot(p.x-pose.x,p.z-pose.z)<4.8;
- const job={key,reason,origin:capture(pose),peers:vehicles.filter(v=>v!==controller&&near(v.pose)).map(v=>capture(v.pose)),exits:[...leavingBodies].filter(near).map(capture)};
+ const job={key,reason,origin:capture(pose),peers:allowRobotPassThrough?[]:vehicles.filter(v=>v!==controller&&near(v.pose)).map(v=>capture(v.pose)),exits:allowRobotPassThrough?[]:[...leavingBodies].filter(near).map(capture)};
  job.gen=refineSteps(job);refineJob=job;
 }
 function advanceRefine(){
  if(!refineJob)return false;const j=refineJob;
  const moved=([p,x,z,yaw])=>Math.hypot(p.x-x,p.z-z)>.002||Math.abs(angleDelta(p.yaw,yaw))>.003;
  const key=trafficKey(controller),wake=controller.needsWake&&tick>=wakeAt&&(!softPending||key!==softPending.key||stock[color]===0||(tick>=softPending.due&&tick-lastAcceptedGlobal>=225));
- if(j.cluster&&(!allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)||!pose.waiting||wake||key!==j.key||tick-lastAcceptedGlobal<270||stock[color]===0||!yard.slots.every(Boolean)||moved(j.origin)||j.peers.some(moved)||j.exits.some(moved)||j.sand?.some(([g,x,z])=>status[g/4]!==0||Math.hypot(position[g]-x,position[g+2]-z)>.001)){
+ if((j.cluster||j.arc)&&(!allParkedForCluster()||manual.active||manual.flights.length||paintQueue.length)||!pose.waiting||wake||key!==j.key||tick-lastAcceptedGlobal<270||stock[color]===0||(!j.arc&&!yard.slots.every(Boolean))||moved(j.origin)||j.peers.some(moved)||j.exits.some(moved)||j.sand?.some(([g,x,z])=>status[g/4]!==0||Math.hypot(position[g]-x,position[g+2]-z)>.001)){
   refineJob=null;return false;}
  if(r7QuotaTick!==tick){r7QuotaTick=tick;r7Quota=48;}const old=softClear;softClear=false;
  while(r7Quota>0){r7Quota--;const st=j.gen.next();if(!st.done)continue;refineJob=null;if(!st.value){softClear=old;if(!j.cluster)startClusterTerminal(j.reason);}return true;}softClear=old;return true;
@@ -1169,6 +1271,12 @@ function tickTerminal(){
  if(recovery.length){retrace();pose.flow=0;updateMouth();return true;}
  const b=terminal;
  if(Math.hypot(pose.x-b.x,pose.z-b.z)>.02||Math.abs(angleDelta(pose.yaw,b.yaw))>.03||b.age++>220){terminal=null;working=false;station=null;planIn=0;pose.flow=0;return false;}
+
+ if(b.r11Witness!=null&&!r11ArcAim(pose,b.r11Witness)){
+  let fresh=null;groundInCircle(pose.x,pose.z,rig.reachMax*stage.robotScale+.35,id=>{if(!fresh)fresh=r11ArcAim(pose,id);});
+  if(!fresh){terminal=null;working=false;station=null;planIn=0;pose.flow=0;return false;}
+  Object.assign(b,fresh);b.age=0;
+ }
  goal.headAngle=b.headAngle;goal.headReach=b.headReach;goal.swivel=b.swivel;goal.height=rig.mouthHeight-.008;
  for(const [joint,stiffness,damping,maximum] of joints){servo[joint]=clamp(servo[joint]+(stiffness*(goal[joint]-pose[joint])-damping*servo[joint])*timeStep,-maximum,maximum);pose[joint]+=servo[joint]*timeStep;}
  updateMouth();if(tick-localCaptureTick>=54)accessRecoveryUntil=tick+135;
@@ -1261,6 +1369,17 @@ function tickTerminal(){
         return;
       }
     }
+    // Another same-colour robot may already have taken this patch during transit.
+    // Stay on the existing route if ANY neighbouring live grain is still collectable
+    // from the chosen station; otherwise release the stale route without reversing.
+    if(station.witness!=null && (status[station.witness]!==0||Math.hypot(position[station.witness*4]-station.gx,position[station.witness*4+2]-station.gz)>.58)){
+      let next=-1;
+      groundInCircle(station.gx,station.gz,.58,id=>{
+        if(next<0&&r11ProjectedIntake(station.wx,station.wz,station.yaw,id,color))next=id;
+      });
+      if(next<0){station=null;waypoint=null;noProgress=0;planIn=0;pose.flow=0;drive(pose.yaw,0);return;}
+      station.witness=next; station.gx=position[next*4];station.gz=position[next*4+2];
+    }
     while (station.path.length && Math.hypot(station.path[0].x - pose.x, station.path[0].z - pose.z)
       < (station.path.length > 1 ? 0.10 : station.detail ? 0.035 : 0.08)) station.path.shift();
     if (!station.path.length) {
@@ -1334,6 +1453,7 @@ function tickTerminal(){
       updateMouth();return;
     }
     if(clusterReady())startClusterTerminal(pose.waitReason);
+    if(r11ArcReady())startR11Arc();
     if(advanceRefine())return;
     if(pose.waiting){
       if(!controller.needsWake||tick<wakeAt)return;
@@ -1344,7 +1464,7 @@ function tickTerminal(){
       }
       pose.waiting=false;delete pose.waitReason;planIn=0;escapeBudget=3;localBudget=2;
     }
-    if(tickTerminal())return;const suction=(working&&(cleanupLocal?hasTarget:Number.isFinite(nearest)))||localHold>0;
+    if(tickTerminal())return;const suction=(working&&hasTarget)||localHold>0;
     pose.flow=suction?Math.min(1,pose.flow+4*timeStep):0;
     pickupCredit = Math.min(8, pickupCredit + 710 * timeStep);
     localHold -= timeStep;
@@ -1469,7 +1589,7 @@ function makeSandAccess(cols,rows,w,d,owner,material,levels){
     const a=Math.min(.09,.1*len),ox=dz/len*a,oz=-dx/len*a;
     return ray(ax+ox,az+oz,bx,bz,tone)&&ray(ax-ox,az-oz,bx,bz,tone);
   }
-  return {clear,ray,cellW,cellD,sync};
+  return {clear,ray,cellW,cellD,sync,openCell:(x,z,c)=>x<0||z<0||x>=cols||z>=rows||vals[z*cols+x]<0||vals[z*cols+x]===c};
 }
 
 // Keep the full rendered footprint, not just its centre, inside the authored color.
@@ -1826,7 +1946,7 @@ function visible(ax,az,bx,bz,color){
   const a=Math.min(.09,.1*len),ox=dz/len*a,oz=-dx/len*a;
   return flagRay(ax+ox,az+oz,bx,bz,color)&&flagRay(ax-ox,az-oz,bx,bz,color);
 }
-function trafficKey(me){return materialRevision+':'+vehicles.filter(v=>v!==me)
+function trafficKey(me){if(allowRobotPassThrough)return materialRevision+':recovery:'+recoverySerial;return materialRevision+':'+vehicles.filter(v=>v!==me)
   .map(v=>[v.id,Math.round(v.pose.x*3),Math.round(v.pose.z*3),Math.round(v.pose.yaw*2)].join('/')).join(',')+':recovery:'+recoverySerial;}
 const liftCharge = new Float32Array(total);
 const lastExposed = new Uint32Array(total);
@@ -1837,7 +1957,7 @@ const groundPadding = maxCreep + 0.061;
 const vehicles = [];
 const capacityPlan=sandLayout.capacityPlan??null;
  if(capacityPlan){
-   if(!sandLayout.capacityDemo&&(!stencil?.finishSets||stencil.criticalGate!==undefined))throw Error('R9 prototype needs explicit fixture chart; criticalGate unsupported');
+   if(!sandLayout.campaignCapacity&&!sandLayout.capacityDemo&&(!stencil?.finishSets||stencil.criticalGate!==undefined))throw Error('R9 prototype needs explicit fixture chart; criticalGate unsupported');
    if(!capacityPlan.length||capacityPlan.length%3!==0)throw Error('capacity rack count must be a positive multiple of three');
    if(capacityPlan.length>total)throw Error('capacity rack cannot exceed grain count');
    const quotas=Array(bandCount).fill(0),columnSizes=[0,0,0];
@@ -1971,6 +2091,25 @@ const capacityPlan=sandLayout.capacityPlan??null;
           }
         }
       }
+
+      if(sandLayout.campaignCapacity && result==='ready' && used===yard.slots.length-1){
+        const others=active.filter(id=>needed[id]>0),same=others.filter(id=>yard.jobs[id].color===j.color);
+        if(same.length){
+          const solo=reachable(1<<j.color)[j.color], demand=needed[j.id]+same.reduce((n,id)=>n+needed[id],0);
+          // If every competing tank is still short by one, none has to release.
+          // At demand - (jobs - 1) accessible grains, at least one must fill.
+          const overcommit=(solo < demand-same.length);
+          if(overcommit){
+            const held=new Set(others.map(id=>yard.jobs[id].color));
+            for(const other of cols.map((co,i)=>co[prefix[i]]).filter(Boolean)){
+              if(other.id===j.id||held.has(other.color)||!needed[other.id]||reachable(1<<other.color)[other.color]<=0)continue;
+              if(!reserveAllows(prefix,other.id,used))continue;
+              if(dispatchStatus(other)!=='ready')continue;
+              result='capacityReserve';break;
+            }
+          }
+        }
+      }
       guardStats.searches++;guardStats.visited+=visited;guardStats.maxVisited=Math.max(guardStats.maxVisited,visited);
       guardMemo.set(j.id,result);return result;
    }
@@ -2063,7 +2202,7 @@ function vehicleOverlap(x, z, yaw, other, margin) {
 }
 
 function blocked(x, z, yaw, margin = 0, color = -1) {
-  if (!insideDriveArea(x, z)) return true;if(leavingBodies.size)for(const j of leavingBodies)if(j!==exitingSelf&&vehicleOverlap(x,z,yaw,j,margin))return true;
+  if (!insideDriveArea(x, z)) return true;if(allowRobotPassThrough)return groundBlocked(x,z,yaw,margin,exitingSelf?!!exitingSelf.softExit:!!driving?.softClear);if(leavingBodies.size)for(const j of leavingBodies)if(j!==exitingSelf&&vehicleOverlap(x,z,yaw,j,margin))return true;
   for (const other of vehicles) {
     if (other !== driving && vehicleOverlap(x, z, yaw, other.pose, margin)) return true;
   }
@@ -2220,9 +2359,140 @@ function nozzleAccess(vacuum,bx,bz,color){
   if(visible(vacuum.x,vacuum.z,bx,bz,color))return true;
   return materialRay(vacuum.x,vacuum.z,vacuum.mouthX,vacuum.mouthZ,color);
 }
+
+const r11Straight=Object.freeze([]);let r11Ctx=null;
+// A field is valid only for this (exact) mouth/pose and this intake pass.
+// While a vehicle lifts matching grains, its own-color occupancy remains
+// transparent: the BFS is still valid. No sharing across pickup/controllers.
+function r11Context(p,c){
+ if(!r11Ctx||r11Ctx.x!==p.x||r11Ctx.z!==p.z||r11Ctx.mx!==p.mouthX||r11Ctx.mz!==p.mouthZ||r11Ctx.a!==p.mouthYaw||r11Ctx.c!==c||r11Ctx.t!==tick){
+  r11Ctx={x:p.x,z:p.z,mx:p.mouthX,mz:p.mouthZ,a:p.mouthYaw,c,t:tick,field:null,arm:undefined};
+ }
+ return r11Ctx;
+}
+function r11Field(ax,az,color,radius){
+ const sx=stencil?access.cellW:.10,sz=stencil?access.cellD:.10;
+ const wx=stage.artWidth*.5,wz=stage.artDepth*.5;
+ const ix=x=>Math.floor((x+wx)/sx),iz=z=>Math.floor((z+wz)/sz);
+ const x0=ix(ax-radius)-1,z0=iz(az-radius)-1;
+ const nx=ix(ax+radius)-x0+2,nz=iz(az+radius)-z0+2,area=nx*nz;
+ if(area>20500||!Number.isFinite(area)||area<1)return null;
+ const par=new Int32Array(area),queue=new Int32Array(area);
+ const index=(x,z)=>(z-z0)*nx+(x-x0);
+ const xx=i=>(x0+i%nx+.5)*sx-wx,zz=i=>(z0+((i/nx)|0)+.5)*sz-wz;
+ const seed=index(ix(ax),iz(az));let tail=0,head=0;
+ const line=(x,z,u,v)=>stencil?access.ray(x,z,u,v,color):flagRay(x,z,u,v,color);
+ if(!line(ax,az,xx(seed),zz(seed)))return null;
+ par[seed]=seed+1;queue[tail++]=seed;
+ const reach=(bx,bz,budget)=>{
+  const gx=ix(bx),gz=iz(bz);
+  if(gx<x0||gz<z0||gx>=x0+nx||gz>=z0+nz)return null;
+  if(stencil&&!access.openCell(gx,gz,color))return null;
+  const goal=index(gx,gz);
+  if(!line(xx(goal),zz(goal),bx,bz))return null;
+  while(!par[goal]&&head<tail){
+   const i=queue[head++],x=i%nx,z=(i/nx)|0;
+   for(let j=0;j<4;j++){const u=x+(j===0?1:j===1?-1:0),v=z+(j===2?1:j===3?-1:0);
+    if(u<0||v<0||u>=nx||v>=nz)continue;const n=v*nx+u;if(par[n])continue;
+    if(stencil?!access.openCell(x0+u,z0+v,color):!line(xx(i),zz(i),xx(n),zz(n)))continue;
+    if((xx(n)-ax)**2+(zz(n)-az)**2>radius*radius)continue;
+    par[n]=i+1;queue[tail++]=n;
+   }
+  }
+  if(!par[goal])return null;
+  let p=goal;const rev=[[bx,bz]];
+  while(p!==seed){rev.push([xx(p),zz(p)]);p=par[p]-1;}
+  rev.push([xx(seed),zz(seed)],[ax,az]);rev.reverse();
+  const result=[];let len=0,k=0;
+  while(k<rev.length-1){
+   let j=rev.length-1;while(j>k+1&&!line(...rev[k],...rev[j]))j--;
+   if(!line(...rev[k],...rev[j]))return null;
+   len+=Math.hypot(rev[j][0]-rev[k][0],rev[j][1]-rev[k][1]);if(len>budget)return null;
+   if(j<rev.length-1)result.push(rev[j]);k=j;
+  }
+  return result;
+ };return reach;
+}
+// A displaced, smaller grain can be wholly covered by a different material.
+// Test the actual disks, not their authored cells; still allow a partial
+// overlap with exposed rim. Cheap mask rejects most single-colour buckets.
+function r11CoveredID(id,color){
+ const g=id*3,p=id*4,r=grain[g],x=position[p],z=position[p+2],rad=.08+maxCreep;
+ const x0=Math.max(0,cellX(x-rad)),x1=Math.min(cellCountX-1,cellX(x+rad)),z0=Math.max(0,cellZ(z-rad)),z1=Math.min(cellCountZ-1,cellZ(z+rad));
+ for(let row=z0;row<=z1;row++)for(let col=x0;col<=x1;col++){const b=row*cellCountX+col;if(!(restCellTones[b]&~(1<<color)))continue;
+  for(let n=restingHeads[b];n!==-1;n=next[n]){if(status[n]!==0||grain[n*3+1]===color)continue;
+   const dr=grain[n*3]-r-1e-7;if(dr<=0)continue;
+   if((position[n*4]-x)**2+(position[n*4+2]-z)**2<dr*dr)return true;
+  }
+ }return false;
+}
+function r11CoveredAt(x,z,color){
+ let found=false,open=false;groundInCircle(x,z,1e-5,id=>{if(grain[id*3+1]===color){found=true;if(!r11CoveredID(id,color))open=true;}});
+ return found&&!open;
+}
+function r11IntakeRoute(p,bx,bz,color,id=-1){
+ if(id<0?r11CoveredAt(bx,bz,color):r11CoveredID(id,color))return null;
+ const c=r11Context(p,color), mx=p.mouthX,mz=p.mouthZ;
+ const d=Math.hypot(mx-bx,mz-bz);if(d>1.18)return null;
+ const straight=materialRay(mx,mz,bx,bz,color);
+ // Existing direct, physically continuous mouth/hose route; old direct
+ // approach to the target is also valid if mouth->target is actually clear.
+ if(c.arm===undefined)c.arm=materialRay(p.x,p.z,mx,mz,color)?1:0;
+ if(straight&&(c.arm===1||visible(p.x,p.z,bx,bz,color)))return r11Straight;
+ if(c.arm===0){
+   const arm=Math.hypot(p.x-mx,p.z-mz),budget=Math.min(arm+.36,rig.reachMax*stage.robotScale+.12);
+   const af=r11Field(p.x,p.z,color,budget+.08);c.arm=af&&af(mx,mz,budget)?1:-1;
+ }
+ if(c.arm<0)return null;if(straight)return r11Straight;
+ // Curved aspiration is a local lip action, never a path to the far side
+ // of a region. A detour may add at most .30 world units, within real field.
+ if(d>.63)return null;
+ if(c.field===null)c.field=r11Field(mx,mz,color,.92)||false;
+ return c.field?c.field(bx,bz,Math.min(.88,d+.30)):null;
+}
+function r11CanIntake(p,bx,bz,color,grainY=0){
+ if(!Number.isFinite(p.mouthX+p.mouthY+p.mouthZ+p.mouthYaw))return false;
+ const dx=bx-p.mouthX,dz=bz-p.mouthZ,si=Math.sin(p.mouthYaw),co=Math.cos(p.mouthYaw);
+ const ac=dx*co-dz*si,dep=dx*si+dz*co,inter=Math.max(0,p.mouthY-grainY)/Math.tan(p.pitch||rig.mouthPitch);
+ const core=1.18*smooth(1-Math.hypot(ac/.58,(dep-inter)/.54));
+ return core>.20&&r11IntakeRoute(p,bx,bz,color)!==null;
+}
 const pickLocalX=new Float64Array(total),pickLocalZ=new Float64Array(total);
+// Exact open rectangle crossing by the proposed ground-roll segment.
+function r11RollSlab(ax,az,bx,bz,hw,hl){
+ let lo=0,hi=1,dx=bx-ax,dz=bz-az;
+ if(Math.abs(dx)<1e-12){if(Math.abs(ax)>=hw)return false;}else{const t=(-hw-ax)/dx,u=(hw-ax)/dx;lo=Math.max(lo,Math.min(t,u));hi=Math.min(hi,Math.max(t,u));if(lo>=hi)return false;}
+ if(Math.abs(dz)<1e-12){if(Math.abs(az)>=hl)return false;}else{const t=(-hl-az)/dz,u=(hl-az)/dz;lo=Math.max(lo,Math.min(t,u));hi=Math.min(hi,Math.max(t,u));if(lo>=hi)return false;}
+ return true;
+}
+function r11RollRounded(ax,az,bx,bz,hw,hl,r){
+ if(r11RollSlab(ax,az,bx,bz,hw+r,hl)||r11RollSlab(ax,az,bx,bz,hw,hl+r))return true;
+ const dx=bx-ax,dz=bz-az,d2=dx*dx+dz*dz;
+ for(const x of [-hw,hw])for(const z of [-hl,hl]){
+  const t=d2?clamp(((x-ax)*dx+(z-az)*dz)/d2,0,1):0;
+  if((x-ax-t*dx)**2+(z-az-t*dz)**2<r*r)return true;
+ }
+ return false;
+}
+function r11PeerRollClear(peers,ax,az,bx,bz,r){
+ if(ax===bx&&az===bz)return true;
+ const hu=rig.halfWidth*stage.robotScale,hv=rig.halfLength*stage.robotScale,bound=hu+hv+r;
+ for(const p of peers){
+  if(Math.min(ax,bx)>p.x+bound||Math.max(ax,bx)<p.x-bound||Math.min(az,bz)>p.z+bound||Math.max(az,bz)<p.z-bound)continue;
+  const dx=bx-p.x,dz=bz-p.z,ux=dx*p.co-dz*p.si,vz=dx*p.si+dz*p.co;
+  const ox=ax-p.x,oz=az-p.z,ou=ox*p.co-oz*p.si,ov=ox*p.si+oz*p.co;
+  // Do not turn a near miss into a new wheel contact or a shallow
+  // inherited contact into a deep grain. Swept test also handles corners.
+  const before=Math.max(0,Math.abs(ou)-hu)**2+Math.max(0,Math.abs(ov)-hv)**2<r*r;
+  const after=Math.max(0,Math.abs(ux)-hu)**2+Math.max(0,Math.abs(vz)-hv)**2<r*r;
+  if(!before){if(after||r11RollRounded(ou,ov,ux,vz,hu,hv,r))return false;}
+  else if(!(Math.abs(ou)<hu-.03&&Math.abs(ov)<hv-.03)&&r11RollSlab(ou,ov,ux,vz,hu-.03,hv-.03))return false;
+ }
+ return true;
+}
 function pickUp(vehicle) {
-  const { pose: vacuum, color, flights } = vehicle;
+  r11Ctx=null;const { pose: vacuum, color, flights } = vehicle;
+  const r11Peers=vehicles.filter(v=>v!==vehicle).map(v=>({x:v.pose.x,z:v.pose.z,co:Math.cos(v.pose.yaw),si:Math.sin(v.pose.yaw)}));
   const { mouthX, mouthZ, mouthYaw } = vacuum;
   const sin = Math.sin(mouthYaw);
   const cos = Math.cos(mouthYaw);
@@ -2265,7 +2535,7 @@ function pickUp(vehicle) {
         // Bounded front lip of nozzle: the closest layer is lifted, not the
         // whole field behind it. Far layers still get the normal attenuation.
         const localFront=smooth(1-Math.abs(depth-floorLead)/.23)*smooth(1-Math.abs(across)/.38);
-        const shielding=vehicle.accessRecovery?Math.max(bodyShield,localFront):bodyShield;
+        const shielding=Math.max(bodyShield,localFront);
         const seam = seamFlow * smooth((seamWidth + 0.10 - seamDistance(color, position[p + 2])) / 0.16);
         const side = Math.max(0, Math.abs(across) - 0.17);
         const outerFlow = smooth(1 - Math.max(0, depth - 0.08) / fieldDepth)
@@ -2278,7 +2548,13 @@ function pickUp(vehicle) {
         const coreDistance = Math.hypot(across / 0.58, (depth - floorIntercept) / 0.54);
         const core = 1.18 * smooth(1 - coreDistance);
         const pressure = Math.max(core, outerFlow) * vacuum.flow;
-        if (pressure <= 0 || (vehicle.accessRecovery? !nozzleAccess(vacuum,position[p],position[p+2],color):(!visible(vacuum.x,vacuum.z,position[p],position[p+2],color)||!materialRay(mouthX,mouthZ,position[p],position[p+2],color)))) continue;
+        if(pressure<=0)continue;
+        // Outside the local lip preserve established sweep behavior. Within
+        // physical lift range use connected material access from the start.
+        const nearLip=core>.15||localFront>.22;
+        let r11Via=r11Straight;
+        if(nearLip){r11Via=r11IntakeRoute(vacuum,position[p],position[p+2],color,id);if(r11Via===null)continue;}
+        else if(r11CoveredID(id,color)||(vehicle.accessRecovery?!nozzleAccess(vacuum,position[p],position[p+2],color):(!visible(vacuum.x,vacuum.z,position[p],position[p+2],color)||!materialRay(mouthX,mouthZ,position[p],position[p+2],color))))continue;
 
         vehicle.noteExposed(id,pressure);
         const elapsed = tick - lastExposed[id];
@@ -2290,13 +2566,15 @@ function pickUp(vehicle) {
 
         const channel = clamp(across * 0.34, -0.128, 0.128);
         const rollSpeed = pressure * (0.12 + 0.52 * pressure + 0.25 * seam);
-        const roll = Math.min(Math.max(0, maxCreep - creep[id]), rollSpeed * timeStep);
+        const roll = r11Via.length?0:Math.min(Math.max(0, maxCreep - creep[id]), rollSpeed * timeStep);
         const sideStep = (channel - across) * roll;
         const lengthStep = Math.sign(depth) * Math.min(Math.abs(depth), roll);
         const dx = cos * sideStep - sin * lengthStep;
         const dz = -sin * sideStep - cos * lengthStep;
-        if(leavingBodies.size&&rolledIntoDeparting(position[p],position[p+2],position[p]+dx,position[p+2]+dz,grain[id*3])){liftCharge[id]=charge;continue;}
-        const canRoll = !overlapsBody(vacuum.x, vacuum.z, bodySin, bodyCos, position[p] + dx,
+        const r11BlockedRoll=leavingBodies.size&&rolledIntoDeparting(position[p],position[p+2],position[p]+dx,position[p+2]+dz,grain[id*3]);
+        if(r11BlockedRoll&&!(typeof allowRobotPassThrough!=='undefined'&&allowRobotPassThrough&&core>.20
+          &&rolledIntoDeparting(position[p],position[p+2],position[p],position[p+2],grain[id*3]))){liftCharge[id]=charge;continue;}
+        const canRoll = !r11BlockedRoll && r11PeerRollClear(r11Peers,position[p],position[p+2],position[p]+dx,position[p+2]+dz,grain[id*3]+.012) && !overlapsBody(vacuum.x, vacuum.z, bodySin, bodyCos, position[p] + dx,
           position[p + 2] + dz, grain[id * 3] + 0.012);
         if (canRoll) {
           position[p] += dx;
@@ -2311,7 +2589,7 @@ function pickUp(vehicle) {
         vehicle.takeGrain(id);
         flights.push({
           id, vx: canRoll ? dx / timeStep : 0, vy: seam * 0.65, vz: canRoll ? dz / timeStep : 0,
-          age: 0, channel, detaching: seam > 0.25 || core > 0.42, detour: 0,
+          age: 0, channel, r11Bent:r11Via.length>0, r11Via:r11Via.length?r11Via.slice():null, detaching: seam > 0.25 || core > 0.42, detour: 0,
           origin: [position[p], position[p + 1], position[p + 2]],
         });
       }
@@ -2360,6 +2638,21 @@ function contactWithBed(grainFlight, aimX, aimZ) {
   if (blockedForward) grainFlight.detour = 0.075;
 }
 
+function r11SweepFree(x,y,z,u,v,w,r,color){
+  if(Math.min(y,v)>.25)return true;
+  const dx=u-x,dy=v-y,dz=w-z,d2=dx*dx+dy*dy+dz*dz;if(d2<1e-15)return true;
+  const pad=maxCreep+.08+r;
+  const x0=Math.max(0,cellX(Math.min(x,u)-pad)),x1=Math.min(cellCountX-1,cellX(Math.max(x,u)+pad));
+  const z0=Math.max(0,cellZ(Math.min(z,w)-pad)),z1=Math.min(cellCountZ-1,cellZ(Math.max(z,w)+pad));
+  for(let row=z0;row<=z1;row++)for(let col=x0;col<=x1;col++){const b=row*cellCountX+col;if(!(restCellTones[b]&~(1<<color)))continue;
+    for(let n=restingHeads[b];n!==-1;n=next[n]){if(status[n]!==0||grain[n*3+1]===color)continue;
+     const q=n*4,rx=position[q]-x,ry=position[q+1]-y,rz=position[q+2]-z,t=Math.min(1,(rx*dx+ry*dy+rz*dz)/d2);
+     if(t<=0)continue; // existing contact moving outward is allowed
+     const sep=r*.78+grain[n*3]-.0002;
+     if((rx-dx*t)**2+(ry-dy*t)**2+(rz-dz*t)**2<sep*sep)return false;
+    }
+  }return true;
+}
 function flyToNozzle(vehicle) {
   const { pose: vacuum, mouthVelocity, flights } = vehicle;
   const sin = Math.sin(vacuum.mouthYaw);
@@ -2375,12 +2668,16 @@ function flyToNozzle(vehicle) {
     grainFlight.detaching = (grainFlight.detaching && grainFlight.age < 0.14 && position[p + 1] < 0.21)
       || (grainFlight.age > 0.33 && position[p + 1] < 0.23);
     grainFlight.detour = Math.max(0, grainFlight.detour - timeStep);
-    const relativeX = position[p] - vacuum.mouthX;
+    const r11Y0=position[p+1];const relativeX = position[p] - vacuum.mouthX;
     const relativeZ = position[p + 2] - vacuum.mouthZ;
     const depth = relativeX * sin + relativeZ * cos;
     const inward = 0.096;
-    const dx = cos * channel - inward * pitchCos * sin - relativeX;
-    const dz = -sin * channel - inward * pitchCos * cos - relativeZ;
+    let dx=cos*channel-inward*pitchCos*sin-relativeX,dz=-sin*channel-inward*pitchCos*cos-relativeZ;
+    if(grainFlight.r11Via){
+      const path=grainFlight.r11Via;while(path.length){const q=path[path.length-1];if(Math.hypot(q[0]-position[p],q[1]-position[p+2])>.027)break;path.pop();}
+      if(!path.length||materialRay(position[p],position[p+2],vacuum.mouthX,vacuum.mouthZ,vehicle.color))grainFlight.r11Via=null;
+      else {const q=path[path.length-1];dx=q[0]-position[p];dz=q[1]-position[p+2];}
+    }
     const lifting = grainFlight.detour > 0 && depth > 0.035;
     const lift = clamp(depth / 0.24, 0, 1);
     const height = vacuum.mouthY + inward * pitchSin - 0.08 * lift + 0.038
@@ -2394,6 +2691,13 @@ function flyToNozzle(vehicle) {
     position[p + 1] = Math.max(radius, position[p + 1] + grainFlight.vy * timeStep);
     position[p + 2] += grainFlight.vz * timeStep;
     contactWithBed(grainFlight, -sin, -cos);
+    if(grainFlight.r11Bent){
+      const ox=vacuum.mouthX+relativeX,oz=vacuum.mouthZ+relativeZ;
+      if(!r11SweepFree(ox,r11Y0,oz,position[p],position[p+1],position[p+2],radius,vehicle.color)){
+        position[p]=ox;position[p+2]=oz;grainFlight.vx=grainFlight.vz=0;
+        if(!r11SweepFree(ox,r11Y0,oz,ox,position[p+1],oz,radius,vehicle.color)){position[p+1]=r11Y0;grainFlight.vy=0;}
+      }
+    }
     position[p + 3] += (grainFlight.vz + grainFlight.vx) * timeStep / radius;
     const x = position[p] - vacuum.mouthX;
     const y = position[p + 1] - vacuum.mouthY;
@@ -2458,6 +2762,199 @@ function sendFrame(){
 
 // Exit robots still occupy physical space; avoid allowing pickup, pushing, or remote cleanup.
 let exitingSelf=null;const leavingBodies=new Set();
+
+/* Begin exit-only path planner: all candidates are forward trajectories for the real
+ * chassis, not directions drawn from a navigation-cell centre. Per-tick re-validation
+ * is required because a peer may move across a proven route after it was selected. */
+function traceForwardExit(j,zStop) {
+  const x0=j.x,z0=j.z,y0=j.yaw,goal=zStop-.015,turnRadius=.98;
+  if(z0<=zStop)return null;
+  let best=null,tries=0;
+  // A direct line in the body's present orientation costs no initial turn.
+  const headings=[Math.PI, Math.PI+.38,Math.PI-.38, Math.PI+.75,Math.PI-.75];
+  if(Math.cos(y0)<-.40)headings.unshift(y0);
+  for(const hd of headings){
+    const dh=angleDelta(y0,hd);
+    const turns=Math.abs(dh)>2.70?[dh,dh-Math.sign(dh)*Math.PI*2]:[dh];
+    for(const delta of turns){
+      // Try a rolling arc, then a short verified in-place turn for tight aisles.
+      for(const radius of (Math.abs(delta)<.01?[turnRadius]:[turnRadius,0])){
+        const nd=Math.max(1,Math.ceil(Math.abs(delta)/.12));
+        let x=x0,z=z0,y=y0,travel=0,turn=0;const path=[];
+        const take=(xx,zz,yy)=>{
+          if(blocked(xx,zz,yy,.012,j.color))return false;
+          travel+=Math.hypot(xx-x,zz-z);turn+=Math.abs(angleDelta(y,yy));
+          x=xx;z=zz;y=yy;path.push([x,z,y]);return true;
+        };
+        let ok=true;const sign=Math.sign(delta);
+        for(let i=1;i<=nd&&ok&&z>goal&&Math.abs(delta)>1e-5;i++){
+          const yy=y0+delta*i/nd;
+          let xx=x0+radius*sign*(Math.cos(y0)-Math.cos(yy)),
+              zz=z0+radius*sign*(Math.sin(yy)-Math.sin(y0));
+          // Never let an arc jump past the drive area checks at the gate.
+          if(zz<goal){const u=(z-goal)/(z-zz);xx=x+(xx-x)*u;zz=goal;ok=take(xx,zz,y+angleDelta(y,yy)*u);}
+          else ok=take(xx,zz,yy);
+        }
+        if(!ok)continue;
+        if(z>goal){const cos=Math.cos(y),len=(z-goal)/-cos;
+          if(cos>=-.38||!Number.isFinite(len)||len>40)continue;
+          const n=Math.max(1,Math.ceil(len/.14)),ox=x,oz=z,ss=Math.sin(y);
+          for(let k=1;k<=n;k++){if(!take(ox+ss*len*k/n,oz+cos*len*k/n,y)){ok=false;break;}}
+        }
+        if(ok&&path.length){const score=travel/2.2+turn*.25+(radius===0?turn*.42:0)+Math.abs(angleDelta(y,Math.PI))*.34;
+          if(!best||score<best.score-.02)best={score,path};
+          // With a straight heading to the gate this is already the lower bound.
+          if(Math.abs(delta)<1e-5&&Math.abs(angleDelta(hd,Math.PI))<.035)return best.path;
+        }
+      }
+    }
+  }
+  return best?.path||null;
+}
+function advanceForwardExit(j,dt){
+  const pp=j.fwdExitPlan;
+  let distBudget=Math.min(2.2,(j.fwdSpeed||0)+3.6*dt)*dt, turnBudget=2.35*dt;
+  const oldX=j.x,oldZ=j.z;
+  for(let n=0;n<6&&j.fwdIndex<pp.length;n++){
+    const [ex,ez,ey]=pp[j.fwdIndex],dx=ex-j.x,dz=ez-j.z,d=Math.hypot(dx,dz),da=angleDelta(j.yaw,ey);
+    const u=Math.min(1,d>1e-9?distBudget/d:1,Math.abs(da)>1e-9?turnBudget/Math.abs(da):1);
+    if(u<=1e-8)break;
+    const xx=j.x+dx*u,zz=j.z+dz*u,yy=j.yaw+da*u;
+    if((j.fwdStrictProof&&groundBlocked(xx,zz,yy,j.deepExitProof?0:.004,false))||blocked(xx,zz,yy,0,j.color)){j.fwdStrictProof=false;j.deepExitProof=false;j.fwdExitPlan=null;j.fwdSpeed=0;j.fwdRetry=tick+24;j.exitRoute=null;return false;}
+    j.x=xx;j.z=zz;j.yaw=yy;j.roll+=d*u/.22;
+    distBudget=Math.max(0,distBudget-d*u);turnBudget=Math.max(0,turnBudget-Math.abs(da)*u);
+    if(u<1)break;
+    j.fwdIndex++;
+  }
+  j.fwdSpeed=Math.min(2.2,(j.fwdSpeed||0)+3.6*dt);
+  if(j.fwdIndex>=pp.length){j.fwdExitPlan=null;j.fwdStrictProof=false;j.deepExitProof=false;}
+  return true;
+}
+
+function findExitUnpin(j,zStop){
+ // This recovery never relaxes material collision. It is not a way to move from penetrated sand.
+ if(groundBlocked(j.x,j.z,j.yaw,.012,false))return null;
+ const curves=[0,.48,-.48,.96,-.96],ds=.07,lanes=curves.map(c=>({x:j.x,z:j.z,y:j.yaw,c,points:[],live:true}));
+ for(let n=1;n<=29;n++){
+   for(const a of lanes){if(!a.live)continue;
+     const dy=-a.c*ds,xx=a.x-ds*Math.sin(a.y+dy/2),zz=a.z-ds*Math.cos(a.y+dy/2),yy=a.y+dy;
+     if(!insideDriveArea(xx,zz)||groundBlocked(xx,zz,yy,.018,false)||blocked(xx,zz,yy,.018,j.color)){a.live=false;continue;}
+     a.x=xx;a.z=zz;a.y=yy;a.points.push([xx,zz,yy]);}
+   if(!lanes.some(a=>a.live))break;
+   // Prefer the least distance in reverse; do not back blindly to an unproved staging point.
+   if(![3,6,9,13,18,23,29].includes(n))continue;
+   let best=null,score=Infinity;
+   for(const a of lanes){if(!a.live)continue;
+     const q={x:a.x,z:a.z,yaw:a.y,color:j.color};
+     const fp=traceForwardExit(q,zStop);if(!fp?.length||fp.some(p=>groundBlocked(p[0],p[1],p[2],.01,false)))continue;
+     // Small opposite curves avoid a further in-place turn at an artificial waypoint.
+     const cost=Math.abs(a.c)*.03+fp.length*.002+Math.abs(angleDelta(a.y,fp[0][2]))*.2;
+     if(cost<score){score=cost;best={rev:a.points.slice(),forward:fp,at:0,per:0,v:0};}
+   }
+   if(best)return best;
+ }
+ return null;
+}
+function advanceExitUnpin(j,dt){
+ const u=j.unpinExit,ds=.07;let budget=0;
+ const remaining=Math.max(0,(u.rev.length-u.at)*ds-u.per);
+ u.v=Math.max(.035,Math.min(1.05,u.v+2.7*dt,Math.sqrt(4.0*remaining)));budget=Math.min(remaining,u.v*dt);
+ while(budget>1e-8&&u.at<u.rev.length){const p=u.rev[u.at],rem=ds-u.per,use=Math.min(rem,budget),t=Math.min(1,use/Math.max(1e-8,rem));
+   const x=j.x+(p[0]-j.x)*t,z=j.z+(p[1]-j.z)*t,y=j.yaw+angleDelta(j.yaw,p[2])*t;
+   if(groundBlocked(x,z,y,.004,false)||blocked(x,z,y,.004,j.color)){j.unpinExit=null;j.exitUnpinRetry=tick+110;j.fwdRetry=tick+1;return false;}
+   j.roll-=Math.hypot(j.x-x,j.z-z)/.22;j.x=x;j.z=z;j.yaw=y;budget-=use;u.per+=use;
+   if(u.per>=ds-.000001){u.at++;u.per=0;}
+ }
+ if(u.at>=u.rev.length){j.fwdExitPlan=u.forward;j.fwdIndex=0;j.fwdSpeed=0;j.fwdStrictProof=true;j.unpinExit=null;j.exitBlocked=0;}
+ return true;
+}
+
+const exitSearchAngle=.28,exitSearchDist=.25,exitSearchLimit=1600,exitSearchAngles=22;
+let exitSearchTick=-1,exitSearchBudget=0;
+function exitSearchPoseKey(q){
+ return Math.round(q.x/.16)+','+Math.round(q.z/.16)+','+((Math.round(q.y/exitSearchAngle)%exitSearchAngles+exitSearchAngles)%exitSearchAngles);
+}
+function exitSearchPush(s,q){
+ const h=s.open;let i=h.length;h.push(q);
+ while(i){const p=(i-1)>>1;if(h[p].f<=q.f)break;h[i]=h[p];i=p;}
+ h[i]=q;
+}
+function exitSearchPop(s){
+ const h=s.open,q=h[0],x=h.pop();if(!h.length)return q;
+ let i=0;
+ while(i*2+1<h.length){let k=i*2+1;if(k+1<h.length&&h[k+1].f<h[k].f)k++;if(h[k].f>=x.f)break;h[i]=h[k];i=k;}
+ h[i]=x;return q;
+}
+function exitSearchPoseClear(j,x,z,y){
+ return insideDriveArea(x,z)&&!groundBlocked(x,z,y,.018,false)&&!blocked(x,z,y,.018,j.color);
+}
+function searchForwardExit(j,zStop){
+ // Collision margins above are strict in all circumstances; no pursuit of the path through sand.
+ if(!j.deepExitSearch&&tick<(j.deepExitRetry||0))return null;
+ // A stationary pose is allowed to be inside only the extra planning margin,
+ // not inside actual material contact. Every motion sample has strict ground clearance.
+ if(!insideDriveArea(j.x,j.z)||groundBlocked(j.x,j.z,j.yaw,0,false)){j.deepExitSearch=null;j.deepExitRetry=tick+320;return null;}
+ let s=j.deepExitSearch;
+ if(s&&(Math.hypot(s.x-j.x,s.z-j.z)>1e-6||Math.abs(angleDelta(s.y,j.yaw))>1e-6)){j.deepExitSearch=null;s=null;}
+ if(!s){
+   if(tick<(j.deepExitRetry||0))return null;
+   const root={x:j.x,z:j.z,y:j.yaw,g:0,f:0,parent:null,points:null};
+   s=j.deepExitSearch={x:j.x,z:j.z,y:j.yaw,open:[root],seen:new Map(),expanded:0};
+ }
+ // Max four expansion-equivalents per whole kernel tick across all exit robots.
+ // A single expansion has at most 5*5 strict footprint probes; stale heap states
+ // consume budget too. The Kettle case was found in 115 expansions offline.
+ // Spread work over game ticks rather than freezing a render frame.
+ if(exitSearchTick!==tick){exitSearchTick=tick;exitSearchBudget=4;}
+ // Finishing verification uses the same bounded footprint budget, not one
+ // full-path scan. Even after this scan each motion step remains strict.
+ if(s.verify){
+   while(exitSearchBudget>0&&s.verify.at<s.verify.points.length){
+     exitSearchBudget--;let n=0;
+     while(n++<25&&s.verify.at<s.verify.points.length){
+       const p=s.verify.points[s.verify.at++];
+       if(!exitSearchPoseClear(j,p[0],p[1],p[2])){j.deepExitSearch=null;j.deepExitRetry=tick+300;return null;}
+     }
+   }
+   if(s.verify.at>=s.verify.points.length){
+     j.deepExitSearch=null;j.deepExitRetry=tick+300;j.deepExitExpanded=s.expanded;return s.verify.points;
+   }
+   return null;
+ }
+ let local=2;
+ while(local>0&&exitSearchBudget>0&&s.open.length&&s.expanded<exitSearchLimit){
+   local--;exitSearchBudget--;s.expanded++;
+   const a=exitSearchPop(s),key=exitSearchPoseKey(a);
+   if((s.seen.get(key)??Infinity)<=a.g)continue;
+   s.seen.set(key,a.g);
+   if(a.z<=zStop-.008){
+     const segments=[];for(let p=a;p&&p.points;p=p.parent)segments.push(p.points);
+     const pp=segments.reverse().flat();
+     if(!pp.length){j.deepExitSearch=null;j.deepExitRetry=tick+300;return null;}
+     // The complete strict recheck is performed in bounded chunks next tick.
+     s.verify={points:pp,at:0};
+     return null;
+   }
+   for(const [g,c] of [[1,0],[1,1],[1,-1],[0,1],[0,-1]]){
+     let x=a.x,z=a.z,y=a.y,ok=true;const points=[];
+     for(let i=0;i<5;i++){
+       const dy=c*exitSearchAngle/5,ds=g*exitSearchDist/5;
+       let xx=x+Math.sin(y+dy/2)*ds,zz=z+Math.cos(y+dy/2)*ds,yy=y+dy;
+       if(zz<zStop-.008){const t=(z-(zStop-.008))/Math.max(.0000001,z-zz);xx=x+(xx-x)*t;zz=zStop-.008;yy=y+dy*t;}
+       if(!exitSearchPoseClear(j,xx,zz,yy)){ok=false;break;}
+       x=xx;z=zz;y=yy;points.push([x,z,y]);if(z<=zStop-.008)break;
+     }
+     if(!ok||!points.length)continue;
+     // Predict travel time plus a small curvature cost; in-place turn only when
+     // it actually gives clearance. This prevents a straight route becoming a zigzag.
+     const gg=a.g+(g?exitSearchDist/2.2:exitSearchAngle/2.35)+Math.abs(c)*.012+(g===0?.045:0);
+     const u={x,z,y,g:gg,f:gg+Math.max(0,z-zStop)*.70,parent:a,points};
+     if((s.seen.get(exitSearchPoseKey(u))??Infinity)>gg)exitSearchPush(s,u);
+   }
+ }
+ if(!s.open.length||s.expanded>=exitSearchLimit){j.deepExitSearch=null;j.deepExitRetry=tick+360;}
+ return null;
+}
 function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
   const turn=(h)=>{const a=angleDelta(j.yaw,h);const b=j.yaw+clamp(a,-2.35*dt,2.35*dt);if(Math.abs(a)<.03)return true;if(!blocked(j.x,j.z,b,0,j.color))j.yaw=b;else j.exitBlocked=(j.exitBlocked||0)+dt;return false;};
   const move=(h,v)=>{const dx=Math.sin(h)*v*dt,dz=Math.cos(h)*v*dt;if(blocked(j.x+dx,j.z+dz,j.yaw,0,j.color)){j.exitBlocked=(j.exitBlocked||0)+dt;return false;}j.x+=dx;j.z+=dz;j.roll+=v*dt/.22;return true;};
@@ -2465,7 +2962,7 @@ function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
   exitingSelf=j;
   try {
     if(j.z<zStop||finishedCell(boardNode(j.x,j.z))){
-      const peerBlocked=(x,z,a)=>vehicles.some(v=>vehicleOverlap(x,z,a,v.pose,0))||yard.jobs.some(o=>o!==j&&o.phase==='exit'&&vehicleOverlap(x,z,a,o,0));
+      const peerBlocked=(x,z,a)=>!allowRobotPassThrough&&(vehicles.some(v=>vehicleOverlap(x,z,a,v.pose,0))||yard.jobs.some(o=>o!==j&&o.phase==='exit'&&vehicleOverlap(x,z,a,o,0)));
       const a=angleDelta(j.yaw,h),yaw=j.yaw+clamp(a,-2.35*dt,2.35*dt);
       if(!peerBlocked(j.x,j.z,yaw)){
         j.yaw=yaw;if(Math.abs(a)>.08)return;
@@ -2478,10 +2975,39 @@ function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
       // yield / backoff path instead of rotating through it or teleporting.
       j.exitBlocked=(j.exitBlocked||0)+dt;
     }
+    // Do not change the goal mid-turn at the gate, or interrupt a physical yield.
+    if(j.z>=zStop&&!finishedCell(boardNode(j.x,j.z))&&!j.backoff?.length){
+      if(allowRobotPassThrough){
+        const prev=j.exitWatchedPose;
+        if(prev&&Math.hypot(j.x-prev[0],j.z-prev[1])<.00003&&Math.abs(angleDelta(prev[2],j.yaw))<.00008)j.exitStill=(j.exitStill||0)+dt;
+        else j.exitStill=0;
+        j.exitWatchedPose=[j.x,j.z,j.yaw];
+        if(j.unpinExit&&advanceExitUnpin(j,dt))return;
+        if(!j.unpinExit&&!j.fwdExitPlan&&j.exitStill>=.85&&tick>=(j.exitUnpinRetry||0)){
+          j.exitUnpinRetry=tick+160+(j.id%5)*7;
+          const direct=traceForwardExit(j,zStop);
+          if(direct){j.fwdExitPlan=direct;j.fwdIndex=0;j.fwdSpeed=0;j.fwdStrictProof=false;j.exitRoute=null;}
+          else{const u=findExitUnpin(j,zStop);if(u){j.unpinExit=u;j.exitRoute=null;j.exitBlocked=0;
+            if(advanceExitUnpin(j,dt))return;}}
+        }
+      }
+      if(!j.fwdExitPlan&&tick>=(j.fwdRetry||0)){
+        j.fwdRetry=tick+90+(j.id%3)*3;const path=traceForwardExit(j,zStop);
+        if(path){j.fwdExitPlan=path;j.fwdIndex=0;j.fwdSpeed=0;j.exitRoute=null;j.exitBlocked=0;}
+      }
+
+      // This rare multi-turn search follows the normal forward arc and short unpin
+      // fallback. Actual movement resets/discards it; idle queue peers cannot trigger it.
+      if(allowRobotPassThrough&&!j.unpinExit&&!j.fwdExitPlan&&(j.exitStill||0)>=1.7){
+        const path=searchForwardExit(j,zStop);
+        if(path){j.fwdExitPlan=path;j.fwdIndex=0;j.fwdSpeed=0;j.fwdStrictProof=true;j.deepExitProof=true;j.exitRoute=null;j.exitBlocked=0;}
+      }else if(j.deepExitSearch)j.deepExitSearch=null;
+      if(j.fwdExitPlan&&advanceForwardExit(j,dt))return;
+    }
     if(j.backoff?.length){const p=j.backoff[0], dx=p.x-j.x,dz=p.z-j.z,dist=Math.hypot(dx,dz),a=angleDelta(j.yaw,p.yaw);
       const u=Math.min(1,1.05*dt/Math.max(.000001,dist),1.85*dt/Math.max(.000001,Math.abs(a))),x=j.x+dx*u,z=j.z+dz*u,yaw=j.yaw+a*u;
       if(blocked(x,z,yaw,0,j.color)){j.backoff=null;j.exitRoute=null;return;}j.x=x;j.z=z;j.yaw=yaw;j.roll+=(Math.sin(yaw)*dx+Math.cos(yaw)*dz)*u/.22;if(u>=1)j.backoff.shift();return;}
-    if(j.exitBlocked>.42&&tick>=(j.unlockAt||0)){
+    if(!allowRobotPassThrough&&j.exitBlocked>.42&&tick>=(j.unlockAt||0)){
       j.unlockAt=tick+135+(j.id%3)*15;const other=[...vehicles.map(v=>v.pose),...Array.from(leavingBodies).filter(p=>p!==j)];
       const sep=(x,z)=>Math.min(6,...other.map(p=>Math.hypot(p.x-x,p.z-z)));let best=null;
       for(const gear of [-1,1])for(const curve of [0,.5,-.5,1.05,-1.05]){let x=j.x,z=j.z,y=j.yaw;const pts=[];
@@ -2508,7 +3034,7 @@ function leaveStage(j,dt){if(j.phase==='gone'){leavingBodies.delete(j);return;}
 function advanceYard(){
   yard.advance(timeStep,!settling,j=>{
     // A previous vacuum may still be leaving this physical dock. Keep the new lease.
-    if(vehicles.some(v=>vehicleOverlap(j.x,j.z,j.yaw,v.pose,0.01))||(capacityPlan&&Array.from(leavingBodies).some(o=>vehicleOverlap(j.x,j.z,j.yaw,o,0.01))))return null;
+    if(!allowRobotPassThrough&&(vehicles.some(v=>vehicleOverlap(j.x,j.z,j.yaw,v.pose,0.01))||(capacityPlan&&Array.from(leavingBodies).some(o=>vehicleOverlap(j.x,j.z,j.yaw,o,0.01)))))return null;
     const v=makeVacuumController(j.color,j.id,j.x,j.z,j.yaw);
     vehicles.push(v);v.launch();return v;
   },j=>{
@@ -2518,6 +3044,48 @@ function advanceYard(){
   },leaveStage);
 }
 
+
+ // Split the display clock from the cold solver. It is also used for tray motion.
+ let shownTicks=0, shownCount=0, lastTouchdown=0, bedReady=false, peakActive=0, drawnRestPrefix=0;
+ const intro=stencil?{born:new Uint16Array(total),duration:new Uint8Array(total),
+   height:new Float32Array(total),restRoll:new Float32Array(total)}:null;
+ if(intro){
+   let first=0,last=stencil.width-1;
+   while(first<last&&emissionEnds[first+1]===0)first++;
+   while(last>first&&emissionEnds[last]===total)last--;
+   for(let c=first;c<=last;c++)for(let id=emissionEnds[c];id<emissionEnds[c+1];id++){
+     const g=id*3,p=id*4;
+     const born=1+Math.round(373*(c-first)/Math.max(1,last-first));
+     const duration=48+Math.round(23*(position[p+1]-.36)/.88);
+     intro.born[id]=born;intro.duration[id]=duration;
+     intro.height[id]=position[p+1]-grain[g];
+     intro.restRoll[id]=position[p+3];
+     lastTouchdown=Math.max(lastTouchdown,born+duration);
+   }
+ }
+ // Budget in active grain-iterations, not "skip to tick N". Contact constraints
+ // run at their original 90 Hz, in precisely the same order, including native B2.
+ // At most one heavy tick at high occupancy; cheaply complete small residual sets.
+ function advanceOpening(){
+   shownTicks++;
+   let budget=550+Math.max(total*.28,peakActive*.85);
+   for(let pass=0;!bedReady&&pass<10;pass++){
+     const work=550+activeCount;
+     if(pass&&work>budget)break;
+     peakActive=Math.max(peakActive,activeCount);step();budget-=work;
+     bedReady=count===total&&activeCount===0;
+   }
+   while(shownCount<count&&intro.born[shownCount]<=shownTicks)shownCount++;
+   if(bedReady&&shownTicks>=lastTouchdown&&shownCount===total){
+     // Release with the same final visual orientation, not a jump when suction begins.
+     for(let id=0;id<total;id++){
+       intro.restRoll[id]-=position[id*4+3];
+       blendTick[id]=tick;offsetX[id]=stencilOrigins[id*2]-position[id*4];
+       offsetZ[id]=stencilOrigins[id*2+1]-position[id*4+2];
+     }
+     settling=false;
+   }
+ }
  const mm=new Float32Array(total*16),pack=new Float32Array(total*16),pal=sandLayout.colors.map(c=>c.rgb.map(a=>a/255));
  const rolls=new Float32Array(total).fill(NaN),cs=new Float32Array(total),sn=new Float32Array(total);
  // A released resting visual rejoins its real path continuously over 9 physics ticks.
@@ -2531,7 +3099,7 @@ function advanceYard(){
  }
  return {
   total,stage,palette:sandLayout.colors.map(c=>c.rgb),
-  advance(n){for(let i=0;i<n;i++){if(settling){step();settling=count!==total||activeCount!==0;}else{tick++;cleanStep();}advanceYard();}},
+  advance(n){for(let i=0;i<n;i++){if(settling&&intro){advanceOpening();}else if(settling){step();settling=count!==total||activeCount!==0;}else{shownTicks++;tick++;cleanStep();}advanceYard();}},
   select(id){return yard.select(id);},
   capacityLedger(){
     if(!capacityPlan)return null;
@@ -2550,8 +3118,20 @@ function advanceYard(){
     return {tick,stock:[...stock],free:yard.slots.filter(s=>!s).length,jobs,by,absorbed,admission:yard.capacityGuardStats?.()};
   },
   point(x,z,on,paint){if(capacityPlan){manual.active=false;paintQueue.length=0;return;}if(!on){manual.active=false;return;}x=clamp(x,-11,11);z=clamp(z,-9,10);if(paint)paintQueue.push([x,z]);else Object.assign(manual,{active:true,x,z});},
-  info(){const v=yard.snapshot();return JSON.stringify({poses:v.poses,trays:v.trays,slots:v.slots,cleared:confirmedLevelClear(),count,total,visibleCount:count-absorbed,settling,tick,stock:[...stock],active:hasWork(),stage:{...stage,gridX:materialCols,gridZ:materialRows,capacityMode:!!capacityPlan},palette:this.palette});},
-  transforms(){if(pigmentsDirty){for(let id=0;id<total;id++){const k=id*16,g=id*3,seed=grain[g+2],tone=seed*19.61%1,m=stencil?0:.22*Math.pow(seed,9),u=stencil?.95+.10*tone:.76+.38*tone;for(let j=0;j<3;j++)mm[k+12+j]=pal[grain[g+1]][j]*u*(1-m)+[.95,.88,.74][j]*m;}pigmentsDirty=false;}for(let id=0;id<count;id++){if(status[id]===2)continue;const p=id*4,k=id*16;const roll=position[p+3];if(roll!==rolls[id]){rolls[id]=roll;const a=cs[id],b=sn[id],c=Math.cos(roll),s=Math.sin(roll),g=id*3,r=grain[g],ry=r*(.90+.16*grain[g+2]),rz=r*(1.03-.20*grain[g+2]);mm[k]=r*a;mm[k+1]=-b*s*ry;mm[k+2]=-b*c*rz;mm[k+4]=0;mm[k+5]=c*ry;mm[k+6]=-s*rz;mm[k+8]=r*b;mm[k+9]=a*s*ry;mm[k+10]=a*c*rz;}const bed=stencil && status[id]===0 && still[id]>=22;mm[k+3]=bed?stencilOrigins[id*2]:position[p];mm[k+7]=status[id]===2?-100:bed?grain[id*3]:position[p+1];mm[k+11]=bed?stencilOrigins[id*2+1]:position[p+2];if(bed){blendTick[id]=tick;offsetX[id]=mm[k+3]-position[p];offsetZ[id]=mm[k+11]-position[p+2];}else if(status[id]===1){const u=Math.max(0,1-(tick-blendTick[id])/9),b=u*u*(3-2*u);mm[k+3]+=offsetX[id]*b;mm[k+11]+=offsetZ[id]*b;mm[k+7]=Math.max(grain[id*3]+.0003,mm[k+7]);}}if(!absorbed)return mm.buffer;let out=0;for(let i=0;i<count;){while(i<count&&status[i]===2)i++;const start=i;while(i<count&&status[i]!==2)i++;if(i>start){pack.set(mm.subarray(start*16,i*16),out);out+=(i-start)*16;}}return pack.buffer;},
+  info(){const v=yard.snapshot();return JSON.stringify({poses:v.poses,trays:v.trays,slots:v.slots,cleared:confirmedLevelClear(),count,total,visibleCount:(intro&&settling?shownCount:count)-absorbed,settling,tick,renderTick:intro?shownTicks:tick,stock:[...stock],active:hasWork(),stage:{...stage,gridX:materialCols,gridZ:materialRows,capacityMode:!!capacityPlan},palette:this.palette});},
+  transforms(){if(pigmentsDirty){for(let id=0;id<total;id++){const k=id*16,g=id*3,seed=grain[g+2],tone=seed*19.61%1,m=stencil?0:.22*Math.pow(seed,9),u=stencil?.95+.10*tone:.76+.38*tone;for(let j=0;j<3;j++)mm[k+12+j]=pal[grain[g+1]][j]*u*(1-m)+[.95,.88,.74][j]*m;}pigmentsDirty=false;}const drawCount=intro&&settling?shownCount:count;for(let id=intro&&settling?drawnRestPrefix:0;id<drawCount;id++){if(status[id]===2)continue;const p=id*4,k=id*16;const opening=!!intro&&settling;
+ // Each visible seed lands exactly once. Draw authored rest centers as the
+ // existing renderer already does. Mutable physical positions stay private.
+ const age=opening?Math.max(0,Math.min(1,(shownTicks-intro.born[id])/intro.duration[id])):1;
+ const smooth=age*age*(3-2*age),lift=1-smooth;
+ const roll=intro?Math.fround(opening?intro.restRoll[id]+(grain[id*3+2]-.5)*.8*lift:
+              position[p+3]+intro.restRoll[id]):position[p+3];
+ if(roll!==rolls[id]){rolls[id]=roll;const a=cs[id],b=sn[id],c=Math.cos(roll),s=Math.sin(roll),g=id*3,r=grain[g],ry=r*(.90+.16*grain[g+2]),rz=r*(1.03-.20*grain[g+2]);mm[k]=r*a;mm[k+1]=-b*s*ry;mm[k+2]=-b*c*rz;mm[k+4]=0;mm[k+5]=c*ry;mm[k+6]=-s*rz;mm[k+8]=r*b;mm[k+9]=a*s*ry;mm[k+10]=a*c*rz;}if(opening){
+   mm[k+3]=stencilOrigins[id*2]; mm[k+11]=stencilOrigins[id*2+1];
+   mm[k+7]=grain[id*3]+intro.height[id]*lift;
+   if(age===1&&id===drawnRestPrefix)drawnRestPrefix++;
+   continue;
+ }const bed=stencil && status[id]===0 && still[id]>=22;mm[k+3]=bed?stencilOrigins[id*2]:position[p];mm[k+7]=status[id]===2?-100:bed?grain[id*3]:position[p+1];mm[k+11]=bed?stencilOrigins[id*2+1]:position[p+2];if(bed){blendTick[id]=tick;offsetX[id]=mm[k+3]-position[p];offsetZ[id]=mm[k+11]-position[p+2];}else if(status[id]===1){const u=Math.max(0,1-(tick-blendTick[id])/9),b=u*u*(3-2*u);mm[k+3]+=offsetX[id]*b;mm[k+11]+=offsetZ[id]*b;mm[k+7]=Math.max(grain[id*3]+.0003,mm[k+7]);}}if(!absorbed)return mm.buffer;let out=0;for(let i=0;i<count;){while(i<count&&status[i]===2)i++;const start=i;while(i<count&&status[i]!==2)i++;if(i>start){pack.set(mm.subarray(start*16,i*16),out);out+=(i-start)*16;}}return pack.buffer;},
   // Unit-test inspection strictly observational; all advances and selections share gameplay methods.
   brief(){return JSON.stringify({settling,tick,total,stock:[...stock],free:yard.slots.filter(s=>!s).length,cleared:confirmedLevelClear()});}
  };

@@ -24,6 +24,15 @@ const applyNavigationR1=require("./native_src/apply_navigation_r1.cjs");
 const applyNavigationR6=require("./native_src/apply_navigation_r6.cjs");
 const optimize60=require("./native_src/perf60/apply-kernel.cjs");
 const applyScatterB2=require("./native_src/apply_scatter_b2.cjs");
+const applyRobotTransit=require("./native_src/apply_robot_transit.cjs");
+const applyExitMotion=require("./native_src/apply_exit_motion.cjs");
 const apply022=require("./native_src/apply_suction_navigation_022.cjs");
-fs.writeFileSync(process.argv[3]||path.join(here,"SandKernel.js"),apply022(applyScatterB2(optimize60(applyNavigationR6(applyNavigationR1(optimizeRuntime("// Generated deterministic Dust Hunt kernel; source "+stamp+"\n"+common+"\n"+runtime.replace("/* PHYSICS */",body))))))));
+const applyIntro=require("./native_src/apply_intro_settle.cjs");
+const applyExitUnpin=require("./native_src/apply_exit_unpin.cjs");
+const applyTargetArcTail=require("./native_src/apply_target_arc_tail.cjs");
+const applyExitForwardSearch=require("./native_src/apply_exit_forward_search.cjs");
+const physicsBeforeIntro=applyRobotTransit(applyExitMotion(apply022(applyScatterB2(optimize60(applyNavigationR6(applyNavigationR1(optimizeRuntime("// Generated deterministic Dust Hunt kernel; source "+stamp+"\n"+common+"\n"+runtime.replace("/* PHYSICS */",body)))))))));
+// Optional fourth CLI path creates a test-only identical physics reference before the opening transform.
+if(process.argv[4])fs.writeFileSync(process.argv[4],applyExitForwardSearch(applyTargetArcTail(applyExitUnpin(physicsBeforeIntro))));
+fs.writeFileSync(process.argv[3]||path.join(here,"SandKernel.js"),applyExitForwardSearch(applyTargetArcTail(applyExitUnpin(applyIntro(physicsBeforeIntro)))));
 console.log("Production source:",stamp);

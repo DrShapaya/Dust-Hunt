@@ -2,7 +2,6 @@ extends Node
 
 const ProgressStore=preload("res://menu/menu_store.gd")
 
-const Trials=preload("res://menu/capacity_trials.gd")
 var current: Node
 var switching := false
 
@@ -29,7 +28,6 @@ func show_home() -> void:
         return
     var home := scene.instantiate()
     home.connect("start_level", _on_start_level)
-    home.connect("start_trial", _on_start_trial)
     _replace(home)
 
 func _on_start_level(level_id: String) -> void:
@@ -52,44 +50,6 @@ func _open_level(level_id: String) -> void:
     game.connect("level_completed", _on_level_completed)
     game.call("setup", level_id)
     _replace(game)
-
-func _on_start_trial(id:String) -> void:
-    if switching or not Trials.permits(id):return
-    switching=true
-    _open_trial.call_deferred(id)
-
-func _open_trial(id:String) -> void:
-    if not Trials.permits(id):
-        switching=false
-        return
-    var scene:=load("res://gameplay/Game.tscn") as PackedScene
-    if scene==null:
-        switching=false
-        return
-    var game:=scene.instantiate()
-    game.call("setup_trial",id)
-    game.connect("exit_to_home",_on_exit_to_home)
-    game.connect("level_completed",_on_trial_completed)
-    _replace(game)
-
-func _on_trial_completed(id:String) -> void:
-    if switching or not is_instance_valid(current) or not Trials.permits(id):return
-    if not current.trial_mode or id!=current.level_id or not current.completed or not bool(current.state.get("cleared",false)):return
-    if not Trials.mark_completed(id):push_warning("Trial badge could not be saved")
-    switching=true
-    _show_trial_result.call_deferred(id)
-
-func _show_trial_result(id:String) -> void:
-    var scene:=load("res://menu/TrialResult.tscn") as PackedScene
-    if scene==null:
-        switching=false
-        show_home()
-        return
-    var result:=scene.instantiate()
-    result.trial_id=id
-    result.replay.connect(_on_start_trial)
-    result.home.connect(_on_exit_to_home)
-    _replace(result)
 
 func _on_exit_to_home() -> void:
     show_home.call_deferred()
